@@ -1,0 +1,120 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx} 
+\usepackage{caption}  
+\usepackage{float}
+
+\geometry{a4paper, margin=1in}
+
+\title{SEMTM0016 Coursework – Part A Report}
+\author{Satwik Pallerla \\ Student ID: 2389532}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\hrule
+\vspace{1cm}
+
+\section{Introduction}
+This report addresses three machine learning tasks using distinct approaches:
+\begin{itemize}
+    \item \textbf{Q1: Supervised Classification} on the \texttt{sprites\_greyscale10.npz} dataset, comparing Decision Trees, K-Nearest Neighbors (KNN), and Logistic Regression.
+    \item \textbf{Q2: Supervised Regression} to predict \texttt{bribe} values for the \texttt{human} race using features from \texttt{dungeon\_sensorstats} datasets.
+    \item \textbf{Q3: Unsupervised Clustering} on physical features \{\texttt{height}, \texttt{weight}\} using KMeans and Gaussian Mixture Models (GMM).
+\end{itemize}
+The analysis includes quantitative metrics, visualizations, and interpretations of model behaviors.
+
+\section{Supervised Classification}
+\subsection{Data Preparation and Filtering}
+The dataset contains four classes: \texttt{halfling}, \texttt{human}, \texttt{lizard}, and \texttt{orc}. We filter the data to include only \texttt{human} and \texttt{orc} classes. After reshaping 10x10 greyscale images into 100-dimensional vectors, we evaluate three classifiers:
+
+\subsection{Classifier Performance}
+\begin{itemize}
+    \item \textbf{Decision Tree:} Achieved 91.29\% accuracy with a maximum depth of 5. The restricted depth prevents overfitting while capturing essential decision boundaries.
+    \item \textbf{K-Nearest Neighbors (KNN):} Outperformed others with 97.80\% accuracy. The high performance suggests local feature patterns (e.g., pixel arrangements) are highly discriminative for these classes.
+    \item \textbf{Logistic Regression:} Achieved 89.91\% accuracy without scaling and 89.99\% with scaling. The marginal improvement from scaling indicates pixel intensities are already approximately normalized.
+\end{itemize}
+
+\paragraph{Key Insight:} KNN's superiority highlights the importance of local similarity in image classification. The small image size (10x10) likely benefits distance-based algorithms by reducing the "curse of dimensionality."
+
+\section{Supervised Regression with Visualizations}
+\subsection{Data Preparation}
+After filtering 1,588 training and 413 test samples for \texttt{human} entries, we use four features: \texttt{intelligence}, \texttt{stench}, \texttt{sound}, and \texttt{heat} to predict \texttt{bribe}.
+
+\subsection{Multi-Feature Linear Regression}
+The model achieved a test MSE of \textbf{4.37} with coefficients:
+\begin{align*}
+    \text{Bribe} &= 105.73 + 2.34 \times \text{Intelligence} - 0.98 \times \text{Stench} \\
+    &\quad + 0.30 \times \text{Sound} + 0.008 \times \text{Heat}.
+\end{align*}
+\texttt{Intelligence} has the strongest positive impact, while \texttt{stench} negatively correlates with bribes. The minimal effect of \texttt{heat} suggests it may be redundant.
+
+\subsection{Single-Feature Regression}
+Using only \texttt{intelligence}, the MSE rises to \textbf{13.77}, confirming the value of additional features. Figure~\ref{fig:single-feature-reg} shows a positive trend, but higher scatter explains the poorer performance.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{regression_single_feature_intelligence.png}
+    \caption{Regression line for \texttt{intelligence} vs. \texttt{bribe}. The spread indicates non-linear relationships or noise unaccounted for by a single feature.}
+    \label{fig:single-feature-reg}
+\end{figure}
+
+\section{Unsupervised Clustering with Visualizations}
+\subsection{KMeans Clustering}
+\paragraph{Elbow Method:} Figure~\ref{fig:elbow} shows a sharp SSE drop at \(k=3\), suggesting it as the "elbow" point. However, \(k=4\) yields a lower SSE (4.95M vs. 16.4M for \(k=3\)), indicating potential under-clustering.
+
+\paragraph{Silhouette Analysis:} Figure~\ref{fig:silhouette} reveals the highest silhouette score at \(k=4\) (0.749), contradicting the elbow method. We prioritize \(k=3\) for simplicity and interpretability, acknowledging possible suboptimal separation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{elbow_method_kmeans.png}
+    \caption{Elbow Curve: SSE decreases sharply until \(k=3\), then plateaus.}
+    \label{fig:elbow}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{silhouette_analysis_kmeans.png}
+    \caption{Silhouette Scores peak at \(k=4\), suggesting better-defined clusters.}
+    \label{fig:silhouette}
+\end{figure}
+
+\paragraph{Cluster Visualization:} Figure~\ref{fig:kmeans-clusters} shows three distinct groups. The green cluster (likely taller/heavier individuals) is well-separated, while the other two overlap slightly.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{kmeans_clustering.png}
+    \caption{KMeans clusters (\(k=3\)). Overlap in yellow/purple clusters may explain lower silhouette scores.}
+    \label{fig:kmeans-clusters}
+\end{figure}
+
+\subsection{Gaussian Mixture Models (GMM)}
+\paragraph{BIC Analysis:} Figure~\ref{fig:gmm-bic} shows BIC decreases until \(k=4\) (191,796), then fluctuates. Despite this, we select \(k=3\) to align with KMeans and avoid overfitting. The similar cluster assignments (first 10 samples match KMeans) suggest robust groupings.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{gmm_bic_scores.png}
+    \caption{BIC minimizes at \(k=4\) but remains low for \(k=3\), justifying parsimony.}
+    \label{fig:gmm-bic}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{gmm_clustering.png}
+    \caption{GMM clusters (\(k=3\)). Structure aligns with KMeans, validating consistency.}
+    \label{fig:gmm-3}
+\end{figure}
+
+\section{Conclusion}
+\begin{itemize}
+    \item \textbf{Q1:} KNN (97.80\% accuracy) excels in classifying \texttt{human} and \texttt{orc} sprites, leveraging local pixel patterns. Logistic Regression benefits marginally from scaling.
+    \item \textbf{Q2:} Multi-feature regression (MSE=4.37) outperforms single-feature models, with \texttt{stench} and \texttt{sound} adding predictive power.
+    \item \textbf{Q3:} Both KMeans and GMM identify \(k=3\) as practical cluster counts, though metrics suggest \(k=4\). The alignment in cluster assignments implies inherent data structure.
+\end{itemize}
+\end{document}

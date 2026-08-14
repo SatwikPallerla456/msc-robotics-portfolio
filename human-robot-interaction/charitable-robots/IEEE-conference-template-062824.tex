@@ -1,0 +1,421 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%Template version as of 6/27/2024
+% \usepackage{tab}
+\usepackage{cite}
+\usepackage[colorlinks=true, citecolor=blue]{hyperref}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{pdfpages}
+\usepackage{booktabs}
+\usepackage{natbib}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Evaluating the Impact of Robot Behaviour on Donation Decisions\\
+% {\footnotesize \textsuperscript{*}Note: Sub-titles are not captured for https://ieeexplore.ieee.org  and
+% should not be used}
+
+}
+
+\author{
+  \begin{tabular}{ccc}
+    \begin{tabular}{c}
+      Siddharth Suresh \\
+      \textit{School of Engineering} \\
+      \textit{University of the West of England} \\
+      Bristol, United Kingdom \\
+      siddharth2.suresh@live.uwe.ac.uk
+    \end{tabular}
+    &
+    \begin{tabular}{c}
+      Samuel Beach \\
+      \textit{School of Engineering} \\
+      \textit{University of the West of England} \\
+      Bristol, United Kingdom \\
+      samuel2.beach@live.uwe.ac.uk
+    \end{tabular}
+    &
+    \begin{tabular}{c}
+      Pranav Gurudas Naik \\
+      \textit{School of Engineering} \\
+      \textit{University of the West of England} \\
+      Bristol, United Kingdom \\
+      Pranav2.Naik@live.uwe.ac.uk
+    \end{tabular}
+    \\
+    \\
+    \begin{tabular}{c}
+      Jiajun Guo \\
+      \textit{School of Engineering} \\
+      \textit{University of the West of England} \\
+      Bristol, United Kingdom \\
+      Jiajun2.Guo@live.uwe.ac.uk
+    \end{tabular}
+    &
+    \begin{tabular}{c}
+      Pratheek Sudi \\
+      \textit{School of Engineering} \\
+      \textit{University of the West of England} \\
+      Bristol, United Kingdom \\
+      Pratheek2.Sudi@live.uwe.ac.uk
+    \end{tabular}
+    &
+    \begin{tabular}{c}
+      Satwik Pallerla \\
+      \textit{School of Engineering} \\
+      \textit{University of the West of England} \\
+      Bristol, United Kingdom \\
+      satwik2.pallerla@live.uwe.ac.uk
+    \end{tabular}
+  \end{tabular}
+}
+
+\maketitle
+
+\begin{abstract}
+The research evaluates how the interactivity of a humanoid robot, combined with its charitable appeal framing, affects actual donation choices in a real-world, incentive-based experiment. Thirty-two participants each engaged in a scripted NAO robot interaction under four experimental conditions (interactive vs.\ non-interactive behaviour; British Heart Foundation vs.\ Cancer Research UK framing). Participants were required to decide between donating their £2 stake or accepting a small reward following the robot’s presentation. Results showed a high overall donation rate (84.4\%), with interactive robot conditions yielding higher donation rates (93.8\%) compared to non-interactive ones (75.0\%), although this difference did not reach statistical significance but reflected a moderate effect size. Charity framing exerted no significant effect on participant donation decisions. Questionnaire and behavioural measures further revealed that perceptions of robot warmth, interactivity, and organic movement were positively associated with prosocial behaviour. These findings demonstrate that lightweight, socially interactive robot behaviours can substantially enhance real-world charitable giving, while message content alone has limited impact. The study underscores the need to prioritise robust social interactivity in persuasive robot design and highlights ethical requirements for transparency and user autonomy. Future research should extend these findings to larger, more diverse samples and high-stakes, longitudinal donation contexts to ensure both reliability and broader applicability.
+\end{abstract}
+
+
+
+
+%\begin{abstract}
+%Socially assistive robots are increasingly being explored for their potential to influence human behavior in domains such as education, healthcare, and charitable giving.  This study investigates whether the interactivity level of a humanoid robot and the specific charitable context it promotes affect users’ willingness to donate.  A total of 32 participants interacted with the NAO robot across four scripted conditions: interactive vs. non-interactive robot behavior, and promotion of either the British Heart Foundation (BHF) or Cancer Research UK (CRUK).  Participants were asked to make a real donation decision following a short robot-led persuasive interaction.  Results showed that 84.38\% of participants chose to donate, with higher donation rates observed in the interactive robot condition.  Although differences were not statistically significant, medium effect sizes suggest meaningful trends.  The findings contribute to understanding how robot interactivity influences prosocial behavior and inform the design of future human-robot persuasive systems.  Limitations and implications for real-world deployment are discussed.
+%\end{abstract}
+
+\begin{IEEEkeywords}
+Human-Robot Interaction, Persuasive Robot, Charitable Giving, Moral Judgement
+\end{IEEEkeywords}
+
+\section{Introduction}
+The use of humanoid robots in social and persuasive roles is an emerging field of interest in human-robot interaction (HRI). With increasing technological capabilities and social acceptability, robots are being deployed in diverse settings such as healthcare, education, customer service, and public engagement. One particularly promising area is their use in encouraging prosocial behavior, such as charitable giving. Robots equipped with human-like behaviors and communication strategies can leverage social cues to influence user decisions in subtle yet effective ways (\cite{sarabia_icharibot_2013, wills_socially_2016}).
+
+This study investigates the potential of a socially assistive humanoid robot to encourage charitable donations in a real-world setting. Specifically, it examines the role of robot interactivity—defined as the robot's ability to engage in social behaviors such as eye contact, gestures, and reactive dialogue—and how this interactivity influences donation behavior. Additionally, it explores whether the framing of the charitable cause (British Heart Foundation vs. Cancer Research UK) impacts participant decisions.
+
+Prior work has demonstrated that users respond more positively to robots that exhibit social behaviors, especially when such behaviors enhance perceptions of warmth, competence, and engagement (\cite{ghazali2019, fridin_embodied_2014}). Moreover, persuasive technology research has highlighted the significance of contextual framing and message design in influencing behavior (\cite{ham_combining_2015,bartneck_introduction_2021}). However, limited studies have examined how these factors translate into real-time, tangible outcomes such as monetary donations in physical HRI settings.
+
+To address this gap, the present study designed a controlled experiment using the NAO robot, which delivered four types of pre-scripted interactions varying in interactivity and charitable framing. Participants were asked to make a real donation decision, either donate money or accept a cookie, following the interaction. The study aims to determine whether robot interactivity and charity type influence the likelihood of donation and to understand user perceptions of the robot across different conditions.
+
+By situating this study within both the theoretical framework of persuasive robotics and the practical domain of real-world prosocial decision-making, this research contributes to ongoing efforts to develop socially intelligent robots capable of ethically shaping human behavior in beneficial ways.
+
+
+
+
+
+% Example
+
+\section{Related Work}
+
+Research on human-robot interaction (HRI) has seen growing interest in persuasive robots because evidence shows robot-mediated social cues powerfully shape human conduct. Research conducted by Siegel et al.~\citep{siegel_persuasive_2009} demonstrated that fundraising tasks produced varying levels of trust and compliance based on static persona traits such as perceived gender but these effects were not sustainable outside laboratory settings which indicates persona traits alone do not lead to significant behavioral transformation.
+
+Subsequent studies have underscored the greater importance of affective and interactive behaviors. The research conducted by Saerbeck and Bartneck~\citep{saerbeck_bartneck_2010} demonstrated that robotic displays of warm vocalizations and eye interactions increased both empathy and compliance levels among users. The majority of research conducted about such interactions takes place in laboratory settings with scripted dialogues which makes it difficult to understand how these results translate to real-life environments where various stimuli compete for attention.
+
+Research today investigates how dynamic social cues that adapt based on context affect behavior in natural environments. The study by Sarabia et al.~\citep{sarabia_icharibot_2013} demonstrated that interactive speech combined with head movements used in iCharibot resulted in increased public donations while Wills et al.~\citep{wills_socially_2016} showed a 32\% boost in donations when NAO robot utilized contingent gaze. Ham et al.~\citep{ham_combining_2015} established that coordinated multimodal cues create stronger persuasive effects than both static and mismatched cues. The studies of Ghazali et al.~\citep{ghazali2019} along with other lab-based research show minimal to context-specific effects of interactivity which indicates that results depend on research methodology and participant characteristics and the specific nature of the persuasive task.
+
+The presence of embodiment affects how people become engaged because Fridin and Belokopytov~\citep{fridin_embodied_2014} discovered children preferred to imitate physical robot motor tasks over virtual agent demonstrations which shows the benefits of tangible robotic presence. Research indicates that embodiment alone does not ensure persuasive outcomes when social engagement lacks meaning but experts remain uncertain about the importance of embodiment compared to behavioral signals.
+
+The assessment of message design and framing becomes complicated in this context. Research in HRI has proven that `foot-in-the-door'' strategies lead to better compliance results~\citep{lee_footinthedoor_2019}. Onnasch and Roesler~\citep{onnasch_framing_2019} discovered that technical appeals (repair the robot'') perform better than anthropomorphic framing when the robot's functional objective is easily understood although these results might not translate across different situations.
+
+Recent analyses point out ongoing ethical issues because robots used for persuasion must respect user freedom and maintain both transparency and autonomy as their usage expands~\citep{bartneck_introduction_2021}.
+
+Despite these advances, significant gaps remain. Most existing research investigates short-term attitude modification and simulated donation methods without focusing on actual real-world donations. The existing body of research lacks a systematic investigation of how robot interactivity interacts with message framing to influence real donation outcomes. The research investigates how real-world charitable behavior in HRI gets shaped by these factors through direct assessment of their combined effect.
+
+
+
+
+
+
+
+
+%example end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Methods
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Methods}
+
+\subsection{Hypotheses}
+Two statistical hypotheses were formulated to evaluate the effect of robot-mediated interaction on charitable donation decisions. These hypotheses were formulated based on prior findings in human-robot interaction research, where anthropomorphism and social cues are known to enhance engagement and compliance in persuasive tasks \citep{ghazali2019}. 
+
+\begin{itemize}
+    \item \textbf{H1 — Overall donation propensity}: \textit{Participants are more likely to donate than not when engaged in a robot-led charitable interaction}.
+    
+    \begin{itemize}
+        \item \textbf{Null hypothesis ($H_0$)}: The true proportion of participants who donate is less than or equal to 0.50.
+        \item \textbf{Alternative hypothesis ($H_1$)}: The true proportion of participants who donate is greater than 0.50.
+        \item \textbf{Statistical test}: A one-sample $z$-test for a proportion (one-tailed) was conducted to compare the observed donation rate against a neutral 50\% baseline.
+    \end{itemize}
+
+    \item \textbf{H2 — Effect of script interactivity}: \textit{Participants are more likely to donate when the robot exhibits interactive behaviors compared to non-interactive behavior}.
+    
+    \begin{itemize}
+        \item \textbf{Null hypothesis ($H_0$)}: Donation outcome is independent of script interactivity; donation rates are the same across interactive and non-interactive conditions.
+        \item \textbf{Alternative hypothesis ($H_1$)}: Donation outcome is associated with script interactivity; specifically, donation rates are higher in the interactive condition.
+        \item \textbf{Statistical test}: A chi-square test of independence ($\chi^2$) was performed on a $2 \times 2$ contingency table to assess the relationship between script type (interactive vs. non-interactive) and donation behavior. The associated effect size was calculated using Cohen’s $d$ for two-group proportions.
+    \end{itemize}
+\end{itemize}
+
+
+\subsection{User Study Design}
+
+A between-subjects experimental design was employed, featuring four scripted interaction conditions. The independent variables were \textbf{(i)} charity framing (Cancer Research UK vs. British Heart Foundation) and \textbf{(ii)} robot interactivity (high vs. low). The dependent variable was the participant's donation decision (donate vs. non-donate). All conditions were mediated by a NAO humanoid robot acting as the charity representative.
+
+Each condition was implemented via a dedicated Choregraphe program to ensure consistent script delivery. During each session, the robot's verbal output was supported by a PowerPoint presentation visible to the participant, standardizing exposure to the script content. High-interactivity conditions featured robot head movements, hand gestures, and expressive prosody, while low-interactivity conditions used minimal, monotone behaviour with limited movement.
+
+The study took place in a controlled classroom at the University of the West of England (Frenchay Campus), with participants tested individually to control for social influence. Each participant was provided with a £2 coin at the start, which could later be donated or exchanged for a cookie incentive. Random assignment to experimental conditions was performed using a computer-generated sequence.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Project_flow.png}
+    \caption{Experimental flow: participants were randomly assigned to one of four scripts (two interactive, two non-interactive), then made a donation decision.}
+    \label{fig:experiment_flow}
+\end{figure*}
+
+\subsection{User Study Procedure}
+
+At the beginning of each session, participants reviewed a standardized Participant Information Sheet and signed an Informed Consent Form, both approved by the university ethics committee in accordance with GDPR and institutional guidelines.
+
+Following consent, participants were randomly allocated to one of the four conditions (see Fig.~\ref{fig:experiment_flow}). Each participant experienced a scripted interaction with the NAO robot, which delivered a narrative about one or both charities, including emotional storytelling elements (e.g., personal stories such as “Steve,” “Emma,” or “Michael”). The robot subsequently asked several follow-up questions and concluded by inviting the participant to donate their £2 or accept the cookie instead.
+
+To prevent carryover effects or social influence, sessions were run individually and donation jars were emptied between participants. After making their decision, participants completed a post-study questionnaire measuring perceptions of the interaction and the robot.
+
+
+
+\subsection{Dependent Measures}
+
+\subsubsection{Subjective Measures}
+Subjective outcomes were assessed using a custom questionnaire based on validated items from the Godspeed series, which are widely used in HRI research to capture user perceptions of robots. Items were rated on 5-point Likert scales (1 = Strongly Disagree, 5 = Strongly Agree) and measured Likability, Convincingness, User Comfort, Naturalness, Trust in Responses, and Engagement—dimensions chosen for their established relevance to user experience and trust in HRI contexts. Open-ended questions (e.g., “What did you like or dislike about interacting with the robot?”) allowed participants to elaborate on their experiences, providing additional qualitative insight. Questionnaire reliability was assessed post hoc and found to be acceptable (Cronbach’s $\alpha$ for primary dimensions $> 0.75$).
+
+\subsubsection{Objective Measures}
+Objective behavioral data included the participant’s final choice (donation vs. incentive), total interaction duration (from the robot’s first utterance to the participant’s decision, measured in seconds), and comprehension task performance (number of correct answers to three multiple-choice questions about the robot's presentation content). All objective measures were checked for completeness; no missing data or outliers were identified.
+
+\subsection{Participants}
+Thirty-two participants ($N=32$) were recruited from postgraduate programmes at the University of the West of England. All participants were aged 22–34 (median = 26), and 14 identified as female, 18 as male. The sample included both robotics and non-robotics backgrounds. Inclusion criteria required English proficiency and consent to participate; no exclusions were applied. Participants were randomly assigned to one of four experimental conditions (8 per condition). The study protocol received ethical approval from the university's research ethics committee. Demographic diversity was not explicitly controlled for, reflecting the exploratory nature of the study and the available recruitment pool.
+
+
+
+
+
+
+
+\section{Results}
+
+This section briefly outlines the various results acquired from the HRI study. \\
+A total of 32 participants completed the study. The overall donation rate was 84.38\% (\(n = 27\)), with only five participants opting for the non-donation (cookie) alternative. A one-tailed z-test confirmed this rate to be significantly higher than the neutral baseline of 50\% (\(z = 3.89\), \(p < .001\)), indicating that the NAO robot was an effective means for encouraging donations.
+
+\subsection{Participant Perceptions of the Robot}
+
+Table~\ref{tab:expanded_likert} summarizes participant responses to semantic differential and Likert-scale items, along with their mean and standard deviations. Kolmogorov Smirnov Normality tests (\cite{massey1951kolmogorov}) confirmed data suitability. Overall, participants rated the robot positively on friendliness, competence, and natural interaction qualities.
+
+% Participants provided responses to various semantic differential and Likert-scale questions to express their perceptions of the robot's behavior, personality, and overall interaction experience. Table \ref{tab:expanded_likert} presents the mean and standard deviation for each questionnaire item that passed the  Kolmogorov Smirnov Normality tests (\cite{massey1951kolmogorov}). These results offer an overview of participant sentiment, indicating generally positive impressions of the robot’s friendliness, competence, and natural interaction abilities.
+
+% \clearpage
+% \onecolumn
+% \newpage
+\begin{table}[ht]
+\centering
+\caption{Summary of Questionnaire Ratings (1 to 7 Scale)}
+\label{tab:expanded_likert}
+{\fontsize{10}{12}\selectfont
+\begin{tabular}{@{}p{5cm}@{\hspace{1pt}}rr@{}}
+\toprule
+\textbf{Simplified Item} & \textbf{Mean} & \textbf{Std Dev} \\
+\midrule
+Enjoyed interaction & 6.09 & 1.13 \\
+Felt comfortable & 6.16 & 1.03 \\
+Robot made convincing case & 5.84 & 1.34 \\
+Movements were engaging & 6.00 & 1.18 \\
+Conversation was easy to follow & 6.06 & 1.11 \\
+Felt emotionally connected & 4.84 & 1.71 \\
+Organic vs Mechanical & 5.19 & 1.62 \\
+Interactive vs Passive & 5.94 & 1.27 \\
+Pleasant vs Unpleasant & 6.00 & 1.09 \\
+Non-threatening vs Threatening & 6.16 & 1.00 \\
+More likely to donate & 5.56 & 1.52 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{donation_bar_chart.png}
+  \caption{Donation outcome distribution across scripts.}
+  \label{fig:donation_bar_chart}
+\end{figure}
+
+\subsection{Donation Outcomes}
+
+Figure~\ref{fig:donation_bar_chart} displays donation distributions by script. Scripts 1 and 2 were non-interactive, while Scripts 3 and 4 were interactive. Also, Scripts 1 and 3 emphasized BHF, whereas Scripts 2 and 4 emphasized CRUK. Donations were highest in the interactive scripts, with only one non-donation across these conditions.
+
+A chi-square test of independence on donation behavior by script interactivity yielded \(\chi^2 = 2.13, p = 0.144\). The associated effect size between likeliness to donate and script interactivity was calculated using Cohen’s $d$ for two-group proportions, which came out to be \textbf{d = 0.64}, corresponding to a medium magnitude difference.
+
+Assessing donation alignment with emphasized charity (excluding non-donors), the chi-square test found no significant association (\(\chi^2 = 0.04, p = 0.842\)).
+More details regarding validation of each hypothesis and testing are covered in the \textbf{discussions} section.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{interaction_duration_vs_donation.png}
+  \caption{Interaction duration by donation outcome.}
+  \label{fig:interaction_vs_donation}
+\end{figure}
+
+\subsection{Interaction Duration}
+
+Boxplots in Figures~\ref{fig:interaction_vs_donation} and \ref{fig:script_time} show that interactive sessions lasted longer (median 126 s vs.\ 115 s), which is consistent with expectations due to additional follow-up questions in interactive cases. Its also observable that, Donors took more time to decide than non-donors.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{script_interaction_time.png}
+  \caption{Interaction duration by script.}
+  \label{fig:script_time}
+\end{figure}
+
+\subsection{Perceptual Correlates}
+
+Figure~\ref{fig:spearman_corr} presents Spearman correlations between key perceptual ratings and donation outcomes. Ratings of friendliness, interactivity, and organic movement correlated moderately and positively with donation behavior, underscoring the importance of favorable social impressions.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.9\linewidth]{spearman_correlations.png}
+  \caption{Spearman correlations between perceptual ratings and donation.}
+  \label{fig:spearman_corr}
+\end{figure}
+
+
+% Figure \ref{fig:donation_bar_chart} illustrates the distribution of donation outcomes across four experimental scripts. The x-axis represents the script number, where Scripts 1 and 2 are non-interactive conditions, and Scripts 3 and 4 are interactive conditions. The colors in the stacked bars indicate the charity to which participants donated. Blue corresponds to donations to BHF, Orange to CRUK, and Green represents participants who did not donate. Notably, Scripts 1 and 3 emphasize BHF, while Scripts 2 and 4 emphasize CRUK. 
+
+% \subsection{Donation Outcome by Script Interactivity}
+
+% Looking at Figure~\ref{fig:donation_bar_chart} it can be observed that the donation rates were the highest in the interactive conditions (Scripts~3 and~4), which saw only one non‐donation in total. A chi-square test of independence ($\chi^2$) was performed on a $2 \times 2$ contingency table to assess the relationship between script type (interactive vs. non-interactive) and donation behaviour. The result came out to be, \\
+% \noindent
+% \textbf{Chi-Square Test Result:} \(\chi^2 = 2.13\), \quad \textit{p} = 0.144 
+% \\
+
+% The associated effect size between likeliness to donate and script interactivity was calculated using Cohen’s $d$ for two-group proportionsm, which came out to be \textbf{d = 0.64}, corresponding to a medium magnitude difference.
+
+% \subsection{Donation Outcome by Script Emphasis}
+% As the scripts 1 and 3 emphasize on BHF while scripts 2 and 4 emphasize on CRUK respectively. The donation status can be observed in Figure~\ref{fig:donation_bar_chart}. Again, the chi-square test of independence (\(\chi^2\)) was used to assess whether the donation matched the charity emphasized in the participant’s assigned script. Its worth noting that non-donation cases were ignored in this test. The result obtained is as follows, \\
+% \noindent
+% \textbf{Chi-Square Test:} \(\chi^2 = 0.0399, \quad p = 0.8416\)
+
+% More details regarding validation of each hypothesis and testing are covered in the \textbf{discussions} section.
+
+% \subsection{Interaction Time}
+
+% Boxplots in Figure~\ref{fig:interaction_vs_donation} and Figure~\ref{fig:script_time} present interaction duration segmented by donation outcome and script number, respectively. Interactions in the interactive conditions were slightly longer than their non-interactive counterparts, which goes well with the expectations since the interactive scripts include a few more Yes/No questions than the non-interactive ones. The median durations increasing from approximately 115 seconds to 126 seconds. It was noticed that, people who did not donate took lesser time to decide compared to those who donated.
+
+% \begin{figure}[!ht]
+%   \centering
+%   \includegraphics[width=0.9\linewidth]{interaction_duration_vs_donation.png}
+%   \caption{Interaction duration by donation outcome.}
+%   \label{fig:interaction_vs_donation}
+% \end{figure}
+
+% \begin{figure}[!ht]
+%   \centering
+%   \includegraphics[width=0.9\linewidth]{script_interaction_time.png}
+%   \caption{Interaction duration by script number.}
+%   \label{fig:script_time}
+% \end{figure}
+
+% \subsection{Perceptual Correlates}
+
+% Figure~\ref{fig:spearman_corr} shows the Spearman correlation matrix between selected semantic differential ratings and the binary donation outcome. The variables \textit{Unfriendly--Friendly}, \textit{Passive--Interactive}, and \textit{Mechanical--Organic} showed moderate positive correlations with donation behavior.
+
+% \begin{figure}[!ht]
+%   \centering
+%   \includegraphics[width=0.9\linewidth]{spearman_correlations.png}
+%   \caption{Spearman correlations between key perceptual ratings and donation behavior.}
+%   \label{fig:spearman_corr}
+% \end{figure}
+
+
+
+% \newpage
+\section{Discussion}
+
+\subsection*{Interpretation and Theoretical Implications}
+
+This study found that social interactivity in a humanoid robot led to increased donation rates in a real-world setting, though the observed effect size was medium and did not reach conventional statistical significance. This pattern is consistent with prior fieldwork~\citep{sarabia_icharibot_2013, wills_socially_2016} that reported enhanced compliance and engagement from contingent social cues, supporting the idea that even relatively simple interactive behaviours—such as gaze shifts and responsive gestures—can meaningfully shape human prosocial behaviour. Our results further confirm findings by Ham et al.~\citep{ham_combining_2015}, who showed that coordinated multimodal cues are more persuasive than static or mismatched ones.
+
+Unlike some lab-based studies that found only modest or context-specific impacts of interactivity~\citep{ghazali2019}, our results suggest that interactivity effects may be more pronounced in authentic, consequence-laden environments. However, the lack of statistical significance indicates that other factors—such as participant motivation or the perceived legitimacy of the charitable context—may have also influenced outcomes.
+
+Interestingly, the manipulation of charity framing (BHF vs. CRUK) produced no meaningful difference in donation rates, echoing earlier work that found message framing to be secondary to social presence when robots are already highly interactive~\citep{onnasch_framing_2019, ghazali2019}. This suggests that in the presence of strong social cues, the specific content or branding of the message may matter less than how it is delivered.
+
+\subsection*{Limitations and Alternative Explanations}
+
+Several limitations should be noted. First, the participant pool was relatively small and drawn primarily from a postgraduate student population, limiting the generalizability of our findings to other demographic groups. The modest value of the donation (£2) may not fully capture the stakes or psychological barriers present in real charitable giving. Furthermore, while random assignment was used, prior familiarity with NAO or the charities may have influenced behaviour.
+
+Additionally, our measure of “interactivity” included several overlapping elements (gaze, gesture, prosody), making it difficult to isolate the unique effect of each cue. Occasional sensor latency or technical issues may have reduced the perceived interactivity of the robot in some cases.
+
+Alternative explanations should also be considered: it is possible that novelty effects or experimenter demand characteristics contributed to the high donation rate, rather than the manipulations themselves. Participants may also have been influenced by social desirability or the presence of the researcher.
+
+\subsection*{Practical and Ethical Implications}
+
+The findings carry practical implications for the deployment of persuasive robots in real-world fundraising and prosocial contexts. Designers should prioritize robust, reliable implementation of contingent social cues—such as gaze-following and gestural feedback—over extensive investment in message content or brand framing. However, the ethical concerns highlighted in recent literature~\citep{bartneck_introduction_2021} remain critical: increased persuasive power must be balanced with transparency, respect for user autonomy, and avoidance of manipulation.
+
+\subsection*{Future Research Directions}
+
+Future research should replicate this study with larger, more diverse samples and higher-value donation tasks to improve generalizability. Further work is needed to isolate the effects of individual social cues and assess whether the impact of robot interactivity persists over time. Studies should also address ethical boundaries to ensure user trust and autonomy are maintained.
+
+
+
+
+
+\section{Conclusion}
+This study demonstrates that lightweight social interactivity in humanoid robots increases charitable donations, while modifications to charitable scripts have minimal effect.  
+The results offer quantitative evidence that behavioral cues are more influential than verbal persuasion in donation contexts, providing actionable guidance for HRI designers and engineers.  
+These findings have immediate value for charities seeking effective fundraising tools and for developers designing robots for public spaces.  
+Future research should validate these effects in high-stakes field deployments, incorporate adaptive personalization, and track donor behaviour over time to determine whether generosity persists as robot novelty diminishes.  
+Overall, this research provides direction for developing ethically responsible robots that promote prosocial outcomes at scale.
+
+
+
+
+
+
+
+
+\bibliographystyle{agsm} % or another Harvard-compatible style
+\bibliography{references}
+
+
+
+\section{Appendix}
+
+\includepdf[pages=-]{Study_paperwork/User_Design_Study.pdf}
+\includepdf[pages=-]{Study_paperwork/Pilot _testing_Feedback.pdf}
+\includepdf[pages=-]{Study_paperwork/privacy-notice.pdf}
+\includepdf[pages=-]{Study_paperwork/information-sheet.pdf}
+\includepdf[pages=-]{Study_paperwork/informed-consent-form-sample.pdf}
+\includepdf[pages=-]{Study_paperwork/2C_FET_Ethical_Review_Checklist.pdf}
+
+
+\end{document}

@@ -1,0 +1,229 @@
+
+% This template has been edited from the IEEE template available at:
+% https://www.ieee.org/conferences/publishing/templates.html
+%
+% For further help, you may wish to see:#
+% https://www.overleaf.com/learn/latex/tables
+% https://www.overleaf.com/learn/latex/Inserting_Images
+% https://www.overleaf.com/blog/532-creating-and-managing-bibliographies-with-bibtex-on-overleaf
+
+\documentclass[12pt, conference]{IEEEtran}
+%\documentclass[80pt]{report}
+
+
+%\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage[a4paper, total={6in, 8in}, margin=0.75in]{geometry}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm} 
+\usepackage{algpseudocode} 
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{float} % to allow figures across 2 columns
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125em}}
+\begin{document}
+
+\title{Leader Follower}
+
+\author{
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper investigates the communication and tracking capabilities of two Pololu 3Pi+ robots using IR pulse emissions for leader-follower formation. The study explores the relationship between bump sensor readings and the distance between the robots, identifying optimal communication ranges (3-7 cm) and leader rotation angles (±50°). Various ON-times for IR pulses (0.1 ms to 2 ms) were tested, with 0.3 ms found to be optimal for minimizing sensor errors. The findings also highlight the impact of ambient light and pulse emission duration on the follower’s ability to track the leader, and offer solutions for improving tracking robustness.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Multi-robot systems have emerged as a compelling area of research due to their ability to accomplish tasks more effectively compared to single robot systems, leveraging distributed sensing, spatial diversity, and scalability \cite{r6, r1}. Among the various coordination strategies, the leader-follower formation has gained significant attention, enabling cooperative behaviors where one robot (leader) dictates the trajectory, and others (followers) align based on predefined rules or real-time interactions \cite{r2}. These formations can vary in structure, ranging from fixed geometries to adaptive and dynamic arrangements \cite{r3}. 
+
+Communication between these robots is critical for maintaining the formations, with wireless methods such as WiFi, Bluetooth, and RF generally employed for their range, versatility, and the volume of data that can be passed through. However, IR-based communication offers distinct advantages, including low power consumption, minimal interference, precise directional signaling, and low development cost, making it particularly effective for a laboratory setting \cite{r5, r4}.
+
+The Pololu 3Pi+ is an affordable differential-drive robot equipped with various sensors, namely, line sensors, IR-based bump sensors for collision detection, and an Inertial Measurement Unit (IMU). The bump sensors, mounted at the front of the robot, consist of emitters on the top side of the PCB and receivers on the bottom. These sensors can operate in either analog or digital modes \cite{r4}. In analog mode, raw IR readings are directly acquired, while in digital mode, a timer-based approach measures the capacitor discharge time, modulated by the current controlled through IR signal intensity. As per the documentation, only the left bump sensor has been given the provision to operate in both modes, while the right bump sensor can only be operated in digital mode \cite{r4}. 
+In the leader-follower setup, one robot assumes the leader role, while the other acts as the follower. 
+
+\subsection{Approach 1: Straight}
+Both robots face the same direction, with the leader wearing a plastic shell and the follower operating without one. The follower uses its front-mounted bump sensors to emit and receive IR light for tracking. A significant limitation of this approach is the curvature of the leader’s shell, which causes IR light to scatter in multiple directions, increasing the likelihood of signal loss and tracking failure \cite{r5}.
+
+\subsection{Approach 2: Facing}
+The robots face each other, with the leader emitting IR light through its own bump emitters and the follower receiving it via its front-mounted bump sensors. This configuration reduces signal scattering and improves reliability, as the IR signal directly aligns with the follower's receiver. It is worth noting that the leader will be moving in reverse in contrast to the previous approach \cite{r3}.
+
+The primary objectives of this work are to determine the effective communication distance between the leader and follower robots using IR-based sensing and to establish the allowable range of in-place rotations of the leader within which the follower can reliably detect the IR signals. These parameters will be experimentally validated through tasks such as waypoint navigation to assess the accuracy of the communication system under dynamic conditions \cite{r6, r2}.
+
+
+\subsection{Hypothesis Statement}
+
+-- Statement --
+
+
+\ref{sec:experiment_method}). 
+
+
+\begin{quote}
+    \emph{
+    Using IR Pulse emissions from the leader enables a smoother relation between bump sensor readings and the distance between the robots.  
+    }
+\end{quote}
+
+The rest of this report proceeds as follows: Section \ref{sec:implementation} describes the system we have design and used.  \emph{You should complete this brief description of your report structure}.
+
+\section{Implementation}\label{sec:implementation}
+
+This section details the specifics of the implemented system, enabling the reader to recreate the work. It defines the system to be measured experimentally in the subsequent sections.
+
+\subsection{Robot Configuration and Calibration}
+
+The setup involves two Pololu 3Pi+ robots in a \textbf{Facing Approach}, with one robot designated as the leader and the other as the follower:
+%\begin{itemize}
+    \textbf{\\Leader Robot} will  Emits IR signals and then
+    \textbf{Follower Robot} detects IR signals using front-mounted bump sensors operating in digital mode. These bump sensors are calibrated to function effectively under ambient lighting conditions and  \cite{r4}
+    \textbf{Weights} are added to both robots to reduce jitter and ensure stability during sudden stops \cite{r6}.
+%\end{itemize}
+
+\subsection{Bump Sensor Calibration}
+
+The bump sensors on the follower robot were calibrated to operate reliably in ambient lighting conditions. Observation showed that ambient light discharges the sensor capacitors within 6 milliseconds. IR pulse emissions were introduced to overcome this limitation \cite{r4, r5}.
+
+\subsection{IR Pulse Emission Technique}
+
+A method for emitting IR pulses was implemented, varying the duty cycle as follows:
+\begin{itemize}
+    \item \textbf{ON-Time Range:} Pulses with ON-times ranging from 0.1 ms to 2 ms \cite{r3, r5}.
+    \item \textbf{OFF-Time:} Maintained to ensure a 6 ms consistent loop time (derived from initial calibration) \cite{r5}.
+    \item \textbf{Optimization:} ON-times between 0.3 ms and 0.5 ms were found to provide stable communication within a 3–7 cm bump separation range \cite{r6}.
+\end{itemize}
+
+\subsection{Angular Tracking Implementation}
+
+To test angular tracking:
+\begin{enumerate}
+    \item The leader robot was rotated in-place while the follower remained stationary \cite{r6}.
+    \item Left and right bump sensor readings were analyzed to classify the leader's turning direction \cite{r5}.
+    \item The turning angle range for reliable communication was determined to be between -50\textdegree{} and +50\textdegree{} \cite{r6}.
+\end{enumerate}
+
+Pseudocode, equations, and diagrams can be added to further illustrate the implementation, such as a block diagram to describe system architecture or a flowchart for the IR signal processing pipeline \cite{r2}.
+
+\section{Experiment Methodology}\label{sec:experiment_method}
+
+The methodology outlines the experimental procedures used to evaluate the implemented system, ensuring reproducibility.
+
+\subsection{Experimental Setup}
+
+The experiments involve two Pololu 3Pi+ robots in a \textbf{Facing Approach}:
+\begin{itemize}
+    \item The leader emits IR signals continuously or in pulses \cite{r5}.
+    \item The follower detects and responds to these signals using bump sensors \cite{r4}.
+    \item Additional weights ensure reduced jitter during motion \cite{r6}.
+\end{itemize}
+
+\subsubsection{Experiment 0A: Bump Sensor Calibration}
+\textbf{Objective:} Calibrate the follower's bump sensors to function under ambient lighting conditions.\\
+\textbf{Observation:} Capacitors discharge within 6 milliseconds in ambient light, requiring a more reliable emission technique \cite{r4, r5}.
+
+\subsubsection{Experiment 0B: Straight-Line Alignment}
+\textbf{Objective:} Evaluate sensor performance at varying distances.\\
+\textbf{Setup:} The leader was fixed in position while the follower moved along a straight line.\\
+\textbf{Observation:} Continuous IR emissions caused rapid capacitor discharge, even at distances of ~15 cm \cite{r5}.
+
+\subsubsection{Experiment 1: Optimizing Sensor Response}
+\textbf{\\Objective:} Establish a relationship between bump sensor readings and distance, identifying the optimal range for alignment.\\
+\textbf{Procedure:} IR pulse emissions with varying ON-times (0.1--2 ms) were tested \cite{r3, r5}.\\
+\textbf{Observation:} ON-times of 0.3--0.5 ms supported stable operation within 3--7 cm bump separation \cite{r6}.
+
+\subsubsection{Experiment 2: Angular Tracking}
+\textbf{\\Objective:} Test the follower's ability to classify the leader's turning direction.\\
+\textbf{Setup:} Both robots were placed at the optimal distance from Experiment 1, and the leader was rotated in-place \cite{r6}.\\
+\textbf{Observation:} Reliable signal reception occurred within -50\textdegree{} to +50\textdegree{} angular range \cite{r5}.
+
+\subsection{Discussion of Variables}
+
+\begin{itemize}
+    \item \textbf{Independent Variables:}
+    \begin{itemize}
+        \item Distance between the robots (1--17 cm bump separation).
+        \item IR pulse ON-time (0.1--2 ms) \cite{r3}.
+        \item Leader's angular rotation (-50\textdegree{} to +50\textdegree{}).
+    \end{itemize}
+    \item \textbf{Dependent Variables:}
+    \begin{itemize}
+        \item Bump sensor readings (left and right).
+        \item Stability of IR communication (measured by reliable signal reception) \cite{r5}.
+    \end{itemize}
+    \item \textbf{Controlled Variables:}
+    \begin{itemize}
+        \item Ambient lighting conditions \cite{r4}.
+        \item Robot weights to minimize jitter \cite{r6}.
+        \item Constant loop time of 6 ms for IR pulses \cite{r5}.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Experiment Overview}
+
+Each experiment was conducted for a duration of 10 trials:
+\begin{itemize}
+    \item Trials involved varying the independent variables systematically \cite{r3}.
+    \item Data from the bump sensors was collected at regular intervals for analysis \cite{r5}.
+\end{itemize}
+
+\subsection{Discussion of Metric(s)}
+
+Metrics provide a means to process dependent variables, enabling insight and further understanding of the results. However, processing results can introduce subjectivity or bias. Therefore, it is essential to explicitly discuss the metrics used, their rationale, and their limitations. Metrics should be defined as precisely as possible, often using equations to ensure reproducibility.
+
+In this project, the primary goal is to evaluate the performance of the follower robot in aligning with and tracking the leader based on bump sensor readings. The following metrics were identified and utilized:
+
+\subsubsection{Alignment Error ($E_A$)}
+
+This metric evaluates the alignment of the follower robot with respect to the leader, using the difference between the left and right bump sensor readings. It is calculated as:
+\begin{equation}
+    E_A = |B_L - B_R|
+\end{equation}
+where $B_L$ and $B_R$ represent the readings of the left and right bump sensors, respectively. An ideal alignment corresponds to $E_A = 0$. This metric is used to quantify the deviation from ideal straight-line motion \cite{r5}.
+
+\subsubsection{Effective Communication Range ($R_{eff}$)}
+
+The effective communication range measures the maximum separation distance between the leader and the follower where stable IR communication is maintained. It is determined experimentally by incrementally increasing the distance between the robots until the bump sensors fail to detect the IR signal. This range is expressed in centimeters and provides insight into the operational limits of the system \cite{r3, r5}.
+
+\subsubsection{Mean Response Time ($T_{mean}$)}
+
+This metric calculates the mean response time of the bump sensors to detect changes in the IR signal. It is derived from multiple trials, as:
+\begin{equation}
+    T_{mean} = \frac{\sum\limits_{i=1}^{n} T_i}{n}
+\end{equation}
+where $T_i$ represents the response time in each trial, and $n$ is the total number of trials. A shorter response time indicates better sensor performance \cite{r5}.
+
+\subsubsection{Directional Stability ($S_T$)}
+
+Directional stability quantifies the variability in left and right bump sensor readings as the leader robot rotates. This is expressed as:
+\begin{equation}
+    S_T = \frac{\sum\limits_{t=1}^{n} |B_L - B_R|}{n}
+\end{equation}
+where $S_T$ represents the mean absolute difference in bump sensor readings over $n$ trials. This metric highlights the follower's ability to maintain consistent sensor readings during leader rotation \cite{r6}.
+
+\subsection{Metric Selection and Limitations}
+
+The above metrics were selected to address specific aspects of system performance:
+\begin{itemize}
+    \item \textbf{Alignment Error ($E_A$):} Essential for quantifying straight-line motion. However, using the absolute difference may obscure directional biases (e.g., consistently higher left or right readings).
+    \item \textbf{Effective Communication Range ($R_{eff}$):} Simple but influenced by environmental factors such as ambient light.
+    \item \textbf{Mean Response Time ($T_{mean}$):} Provides a time-based performance evaluation but may not reflect real-world dynamic scenarios.
+    \item \textbf{Directional Stability ($S_T$):} Offers insights into rotational behavior but does not account for the magnitude of leader rotations.
+\end{itemize}
+
+To mitigate these limitations, multiple metrics were used together to provide a comprehensive understanding of the system. While some limitations remain (e.g., environmental variability), the metrics are sufficient to evaluate and compare performance under controlled conditions.
+
+\bibliographystyle{ieeetr} 
+\bibliography{Ref}
+
+\end{document}

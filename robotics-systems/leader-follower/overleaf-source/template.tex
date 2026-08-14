@@ -1,0 +1,229 @@
+
+% This template has been edited from the IEEE template available at:
+% https://www.ieee.org/conferences/publishing/templates.html
+%
+% For further help, you may wish to see:#
+% https://www.overleaf.com/learn/latex/tables
+% https://www.overleaf.com/learn/latex/Inserting_Images
+% https://www.overleaf.com/blog/532-creating-and-managing-bibliographies-with-bibtex-on-overleaf
+
+\documentclass[conference]{IEEEtran}
+%\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage[a4paper, total={6in, 8in}, margin=0.75in]{geometry}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm} 
+\usepackage{algpseudocode} 
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{float} % to allow figures across 2 columns
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125em}}
+\begin{document}
+
+\title{Report Title: Be Descriptive}
+
+\author{
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+}
+
+\maketitle
+
+\begin{abstract}
+It is normal to write the abstract last.  First, try to concisely state the problem/question/challenge under investigation.  Second, state what you found out.  The abstract should help a reader decide if they are interested in reading the whole paper.  Keep your abstract short.  Don't rely on the abstract to introduce your work.
+\end{abstract}
+
+
+\section{Introduction}\label{sec:intro}
+Use the introduction to explain your project (problem/question/challenge) to the reader.  To do this well, you will need to provide some background context.  It can be useful to imagine you are writing for someone who would be able to understand your work, but who is not familiar with it.  You should assume the examiner of this report has \textbf{not} seen your project before.   
+
+For example, you may need to explain how a sensor works, including the advantages and disadvantages, in order for your reader to properly understand the \emph{value} of your investigation.  You want your reader to agree that this is an interesting project, as well as for your reader to understand \emph{why}. 
+
+You are encouraged to use specialist language and concepts covered in the unit Robotic Systems to explain the background context of your project.  Where this is a piece of educational coursework within post-graduate study, you are not expected to provide a comprehensive literature review.  Instead, use citation to assist your communication, and to help make your work reproducible.  Where relevant, you are encouraged to reference external sources of information, such as technical datasheets\cite{atmega168datasheet} and online articles\cite{anscombesQuartet} (e.g. you could reference the unit Labsheets), or academic literature (a conference paper\cite{DCSolidState}, or journal\cite{swarmReview2016}) if it helps with your background context or possible applications.  
+
+Adding citations with the correct formatting is easy when you use Bibtex!  Have a look at the `.bib' file.  You can usually ask a publisher website to give you the bibtex citation format to download, and then copy-and-paste this into the `.bib' file.
+
+Lastly, try to write your report to document the details well and to demonstrate/communicate what was learnt.  Because this is a report (not an essay or blog-post) it can be very matter of fact.  It is best to avoid ``telling a story".  If anything, regard this as a type of scientific `recipe' for someone to fully understand your reasoning and to reproduce your results.
+
+\subsection{Hypothesis Statement}
+
+Because you've written a good introduction, and therefore developed an understanding of specialist concepts/language with your reader, you can now write a very specific hypothesis.  The hypothesis should exactly describe the aspect of the system you are investigating.  Avoid a statement that is general or self-evidently true.  For an example of a weak hypothesis: \emph{"By making the system better, we will measure an improvement."} - this doesn't help us to understand what would be learnt through this hypothesis.  
+
+Because formulating a hypothesis is central to this assessment, it is recommended you write your hypothesis into a clear subsection (this subsection) as specified in this report template.  Sometimes, you might find you have more than one hypothesis that has guided your investigation.  You may have a general hypothesis, and then progressed the work further with a more specific hypothesis.  You can state both and then instruct the reader that these are then reflected in your Experiment Method (section \ref{sec:experiment_method}).  Here is an example of a hypothesis: 
+
+
+\begin{quote}
+    \emph{
+    Because the VL1680X has been identified as an active sensor with ... limitations, we hypothesise that:
+    by applying ... filtering to the sensor we could negate ..., and so predict a measurable improvement of the sensor when varying ... conditions.  
+    }
+\end{quote}
+
+The rest of this report proceeds as follows: Section \ref{sec:implementation} describes the system we have design and used.  \emph{You should complete this brief description of your report structure}. 
+
+\section{Implementation}\label{sec:implementation}
+
+In this section you should describe the specifics for your implementation such that \textbf{your reader could recreate your work} (or core part of the assessment criteria, \emph{Research Method}).  Your implementation section defines the system we are going to measure experimentally (next section).  If you have used a well understood algorithm or technology you can reference an external source, unless explaining the algorithm/technology provides vital information for the reader regarding your project.  You may wish to present technical information or preliminary results (e.g. a plot of a sensor response) to support and justify your chosen implementation (e.g. why did you do it this way, not another?  does your implementation work?).  If you are going to compare your robotic system against itself then you may need to document your ``baseline" solution and your ``improved" solution. 
+
+\begin{algorithm}
+    
+	\caption{Collect \& Report Samples} 
+    \label{algo:report_samples}
+     \hspace*{\algorithmicindent} \textbf{Input:}\\
+    \hspace*{\algorithmicindent} \textbf{Output:} Array of sensor readings, $R$\\
+    \begin{algorithmic}[1]
+        \State $MaxSamples \leftarrow 10$
+        \For {$i \leftarrow 0$ to $MaxSamples$}  \Comment{Collect Samples}
+            \State \textbf{do} Algorithm 1
+            \State $R[i] \leftarrow t_{elapsed}$
+            \State delay(200)
+        \EndFor
+        \item[] 
+        \While{ true } \Comment{Report Results}
+            \State Serial.println( ``Results:" )
+            \For {$i \leftarrow 0$ to $MaxSamples$}
+            \State Serial.println( $R[i]$ )
+            
+            \EndFor
+            \State delay(1000) 
+        \EndWhile
+	\end{algorithmic} 
+\end{algorithm}
+
+It can be a good idea to include pseudocode (see Algorithm \ref{algo:report_samples}), and you may also want to include equations in a clear format such as eq.\ref{eq:emc2}.  
+
+\begin{equation}\label{eq:emc2}
+E=mc^2
+\end{equation}
+
+If it helps to communicate, consider a block diagram to communicate the architecture of your robotic system (such as the flow of information between system components), a flow-chart to describe a sequence of events or behaviours, or something like a state-diagram to describe your robot controller/behaviours.  Rather than attempt to use all of these, consider which are most important to include to provide sufficient detail to allow your work to be reproduced.
+
+Remember that, to design an experiment - and therefore to identify the experiment variables - we first have to fully understand what system we have built.  The experiment variables come out of the system we have built and used.
+
+\section{Experiment Methodology}\label{sec:experiment_method}
+If you have not done so already, it is a good idea to briefly and informally describe the task for your robot for your experiment.  For example, the 3Pi+ robot is tasked with exploring an environment to search for a magnet; we evaluate the effect of forward speed on error in odometry during this task.
+
+In this section, document how you designed an experiment method to take meaningful measurements of your system.  You defined your system in the previous section (see section \ref{sec:implementation}) - so this section can focus more on discussing and justifying the decisions around your method (i.e. a ``process").  
+
+We can think of the experiment method as the processes followed to take measurements from your system, where you will vary only 1 variable (the ``independent variable") to observe the effect.  The \emph{experiment method} is the structuring or configuring of the task and environment, or the parts of the system we haven't already ``fixed" as a part of how we made it (the implementation).  
+
+Relative to this, an \emph{experiment procedure} details the steps a human must take to conduct the experiment, if this may have consequence (for example, how is the robot placed by a human in the start position to ensure this is consistent and repeatable?).  It is not always necessary to document an experiment procedure.
+
+The Experiment Methodology section should be clear and concise.  If we understand how your system was implemented (built, made), then in this section we just need to know what part was measured and how.  Try to keep these two sections separate in this way to improve your communication.  Again, it is important that you provide enough detail so that someone could reproduce your work - do you provide enough detail that someone could reproduce your experiment method?  Can the reader understand the reason for your method choices?
+
+Having a well detailed implementation and experiment method will mean that we can better understand what may have influenced your results.  A good experiment methodology would mean that the reader can already understand what \emph{type} of results you are likely to produce before they have even looked at your results section.  This does not mean the reader can guess the \emph{actual values} of the results - this would mean the hypothesis or investigation was too simple.
+
+You want your reader to agree that you carefully considered your experiment so that we could trust your results to be both \emph{insightful} (mean something) and \emph{credible} (not subject to error).  The main way to do this is to run repeated trials, so the reader can understand how repeatable or reliable the results are.  Another important aspect is to gain as many different measurements or perspectives on your system as possible. Relying on only 1 measurement type is likely to produce a weak argument (explanation) for what was observed.  This is a core part of the assessment criteria - making a good \emph{scientific argument} through the evidence gained in results.
+
+A common mistake in this area is to only run 3 repeated trials.  Think about this - if we have only 3 data points, it is impossible to know if one of them was an outlier.  A common questions is ``how many repeated trials should I make?".  The answer is that the number of trials should mitigate the expected variance in your results.  As a general rule - capture 10 repeats, plot and review your results, and then decide if you need a higher number of repeated trials.
+
+The following subsections are suggestions to aid the clarity of communicating your work.  
+
+\subsection{Overview of Method}
+Describe to the reader the general structure and procedure of your experiment. You should provide a specification a bit like a cake recipe.  For example: how long does your experiment last?  how many repeated trials do you use?  how many alternate scenarios are there?
+
+\subsection{Discussion of Variables}
+You should outline the key variables within your experiment. This will help your reader to later believe your results are credible and not confused (confused means, too many things changing at once).
+\begin{itemize}
+    \item \textbf{Independent Variable}: This is the part of your experiment which you are changing so that you hope to observe a measurable/observable change in performance.  Clearly identifying the independent variable is the most effective way to help your reader to understand your experiment.  Ideally we want only one independent variable.  This isn't always possible, so you may need to describe a scheme of varying two independent variables, or a sweep of many independent variables, to attempt to reveal the true effect.  Rememeber to clearly state how the independent variable is changed.  For example, the independent variable is one of three controllers described in section \ref{sec:implementation}.  Or for example, the parameter $\theta_{m}$ (see section \ref{sec:implementation}) is varied across the range [ -1.0 : +1.0 ] in 0.1 increments, producing 20 values to test.
+    \item \textbf{Dependent Variable(s)}: These are the aspects of your system in which you hope to observe a measurable change.  It is useful to think of the dependent variable as the ``raw data" you collect.  This could be, values of kinematic theta, an external measurement of how far a box is pushed, values of PID feedback, etc.  Remember to document how often data is collected, how consistently, over what duration, with what precision, etc.  Later, you will describe the design or selection of appropriate \emph{metrics} to process and analyse the dependable variable.  
+    \item \textbf{Controlled Variables}: These are the parts of your experiment (task, hardware, software, environment) which \emph{could} vary and so impact your results, but which you have controlled to mitigate their effect.  Use this to clearly demonstrate that you understand the complexity of your robotic system, by identifying what could impact results, but which you have recognised and controlled.  This will increase the reader's trust that you know what you are doing and you are producing rigorous work.
+\end{itemize}
+
+\subsection{Discussion of Metric(s)}
+
+Metrics are ways to process dependent variables to gain insight and further understanding.  If we process results it also means we may introduce some subjectivity or bias. Therefore, it is imperative that you discuss which metrics you use, how and why.  Describe your metrics in the most exact way possible, often using equations is best.  You want your reader to be able to reproduce your work, which includes how you have analysed your results.
+
+Examples of simple metrics include the \emph{mean} or \emph{median}. 
+It would be important to discuss with the reader why you have selected these in particular, but also what limitations they may have.  For example, could using the mean obscure some important findings?  Therefore, discussing and using a metric often involves \emph{context} - what are we measuring, how, and what is the metric intended to further reveal?  We may also use more than one metric to attempt to mitigate a limitation.  Not all limitations can be solved, but a metric can still have value.
+
+It is also possible and common to design a new metric.  This is because robotic technology is often new and advancing quickly - therefore, it may not have been studied before, and so we cannot draw on an existing metric.  As a simple example, in your study it may be important to understand the difference between left and right wheel speeds, and to collate this into a single measure, where you can then compare this single measure of system-A against system-B.  It is useful to name a term (a new, unique ``name") for your metric, and define the equation. For example:
+\begin{equation}
+    S_{T} = \frac{\sum\limits_{t=1}^{100} | S_{L} - S_{R} |}{100}
+\end{equation}
+
+where $S_{T}$ is the mean absolute difference in wheel speed between the left wheel speed ($S_{L}$) and right wheel speed ($S_{R}$), across all measurements taken in a single trial (t=[1:100]).  By defining the term for your metric, we would then expect to see this reported and discussed in the results.  
+
+A metric is not your choice of graphs or plots to use.  
+
+% Use the following figure syntax to create a figure across
+% two columns.  Note that, Latex will attempt to place this 
+% at the top of the current page. If you find your figure goes 
+% to the last page, then move this whole \begin{figure} block
+% earlier in your document to get it to display on an earlier 
+% page.  It can take a bit of fiddling to get it right.
+\begin{figure*}[]
+    \centering
+    \includegraphics[width=\textwidth]{line_example.png}
+    \caption{Use the caption to give the context of the plot to the reader.}
+    \label{fig:lineplot_example}
+\end{figure*}
+
+\section{Results}\label{sec:results}
+
+In this section you should present your results.  How to report and discuss results varies within each discipline.  In general, use the Results section to provide a focused, high-detail analysis/observation of your system. Later, use the Conclusion section to discuss the broader, more general implications of your results and study.   
+
+You can find help and advice on plotting high quality graphs via Python and Google Colab at the link provided for this reference: \cite{plottingGuidance}.
+
+A common mistake is to rely on only \emph{qualitative} results, or to rely too-heavily on \emph{qualitative} results.  A qualitative result can be generally understood as a result which represents some quality, but which still requires a lot of subjective judgement.  For example, a plot of how a dependent variable varies over time, for one trial, is a qualitative result.  It is not incorrect - it may be useful to discuss a particular attribute of performance.  But if we rely on qualitative results, we are asking the reader to agree with our subjective judgement - which is a weak scientific argument.
+
+\emph{Quantitative} results attempt to quantify performance or a phenomenon by establishing a ``quantity" of a measurement.  For example, by repeating many trials and then plotting the mean and distribution of a result, we learn how the system performed in general (the mean) and how much it varied (the distribution).  To improve this further, we may compare a quantitative result between two systems or scenarios to understand how separate the performance is - for example, if the distributions of the two quantified results do not overlap, we might take this as evidence that they perform very differently.  Therefore, a quantitative result can help to make much more confident and concrete statements about an observable effect.  The reader is much more likely to agree with your scientific argument that the measured performance appears different and separate between systems - it is evidenced.
+
+In general, it is best to aim for both \emph{quantitative} results and \emph{qualitative} results.  A common question is ``which results should I include?".  The only answer is ``the results which help you to evidence an argument about the knowledge gained".  Therefore, it is important to make an appropriate selection of quantitative and qualitative graphs to help you to communicate your work.  
+
+You should use subsections where they aid in clarity.  Usually, if you have described experiment scenarios in your Experiment Method (section \ref{sec:experiment_method}), we would see the structure reflected (repeated) here again in the results. For instance, it may be useful to present results for a ``baseline" system, then results for an ``improved" system, and then finally results which consider both ``baseline" and ``improved" systems together.  Avoid repetition - for example, don't include a plot for System-A, a plot for System-B, and then a plot of both System-A and System-B.  In this example, we only need the last plot.  Ensure a graph or figure is explicitly discussed and therefore has purpose.  If a plot it is not referenced and discussed it will be confusing for the reader, and it hasn't helped you to communicate your argument.  
+
+When presenting results, aim for a presentation which clearly communicates an insight. Avoid making the reader do extra work - for example, if you are going to compare two results, put them on the same plot.  Avoid a need for the reader to make their own interpretation - instead, write guidance on what to observe, how/where, and what it means - and do this by referencing your figures.  For example, in figure \ref{fig:boxplot_example} we can observe a single outlier at \emph{distance=35}, which is believed to have occurred because... (you would write your understanding here).
+
+\begin{figure}[]
+    \centering
+    \includegraphics[scale=0.5]{boxplot_example.png}
+    \caption{Use the caption to give the context of the plot to the reader.}
+    \label{fig:boxplot_example}
+\end{figure}
+
+For example, a large table of all the individual data requires the reader to do a lot of work to find out what is important.  It is also difficult to spot outliers or patterns in a table of numbers.  Statistics are important, but they can also be misleading (see this great example on Wikipedia\cite{anscombesQuartet}). Therefore, the better communication of results are typically visual plots.   
+
+Because you have designed a robust experiment method that has many repeated trials, you will almost \emph{always} want to plot the distribution of your results.  This gives the reader confidence that you have done repeated trials, and we can learn about how reliable the performance was (etc).  We can see that in figure \ref{fig:lineplot_example} the distribution is represented as a shaded region (a confidence interval of 95\%) and figure \ref{fig:boxplot_example} is a boxplot with whiskers.  
+
+Remember to label all axis, caption all graphs, figures and tables, and to reference these elements in the report text (e.g. see figure \ref{fig:lineplot_example}) - never require a reader to have to come to their own conclusion or understanding, explain what they are looking at.  Remember to attempt to give an explanation for any anomalies in your results.   
+
+Lastly, a simple but major flaw in presenting results is to use label text that is too small to read.  If the reader cannot read your plot labels, axis labels, etc - then they cannot actually understand your results.  Therefore, you don't have any meaningful results.
+
+
+\section{Discussion and Conclusion}\label{sec:discussion_conclusion}
+
+Begin your discussion and conclusion by re-stating your hypothesis.  You can literally copy-and-paste your hypothesis here.  
+
+
+\begin{quote}
+    \emph{
+    Because the VL1680X has been identified as an active sensor with ... limitations, we hypothesise that:
+    by applying ... filtering to the sensor we could negate ..., and so predict a measurable improvement of the sensor when varying ... conditions.  
+    }
+\end{quote}
+
+Make a discussion of what your results showed - whether this supported or refuted your hypothesis. Try not to respond to your hypothesis as if you were right or wrong, or successful or unsuccessful.  Instead, evaluate your hypothesis for whether it helped you to learn something - was it a good question or prediction to make?  Was it useful in this way?  If not, in what way does the hypothesis need adjustment, to guide future experiments?
+
+Remember that you can again reference back to your own figures or subsections for clarity.  It may be that the results were mixed (supporting and refuting) and you should discuss that here. In your discussion, use this as another opportunity to demonstrate/evidence your understanding. Try to avoid stating the obvious - instead, use analysis/evaluation/synthesis to show that you understand \emph{how} and \emph{why} you saw the results you did. 
+
+Use the Conclusion section to discuss the implications of your study.  This should therefore link back to your introduction, which began with a broad statement of the problem area.  Now, with your results providing evidence, you could attempt to make recommendations for applications in this area or for future studies.
+
+This is also a good opportunity to evaluate your experiment and project as a whole.  You may wish to further discuss the limitations of the study (e.g. the difficulty of controlled/dependent variables, or any problems you faced in your project).  When you did discover limitations in your method, use this to illustrate that you understand the issue by detailing how it could be rectified in future work.  When making a recommendation for future work ensure that this is a clear advancement from the understanding you have gained and not wild speculation.  It is not useful to see future work like ``I would use a high resolution doppler radar instead" - because this doesn't improve our understanding of your reported work, or how your work could be advanced in a meaningful way.
+
+Finally - it is not necessary to strictly adhere to this template.  Please use your supervision meetings to discuss the best structure and communication of your work as it develops!
+
+\bibliographystyle{ieeetr} 
+\bibliography{biblio}
+
+
+\end{document}

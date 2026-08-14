@@ -1,0 +1,244 @@
+
+% This template has been edited from the IEEE template available at:
+% https://www.ieee.org/conferences/publishing/templates.html
+%
+% For further help, you may wish to see:#
+% https://www.overleaf.com/learn/latex/tables
+% https://www.overleaf.com/learn/latex/Inserting_Images
+% https://www.overleaf.com/blog/532-creating-and-managing-bibliographies-with-bibtex-on-overleaf
+
+\documentclass[12pt, conference]{IEEEtran}
+%\documentclass[80pt]{report}
+
+
+%\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage[a4paper, total={6in, 8in}, margin=0.75in]{geometry}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm} 
+\usepackage{algpseudocode} 
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{float} % to allow figures across 2 columns
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125em}}
+\begin{document}
+
+\title{Leader Follower}
+
+\author{
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+    \and
+    \IEEEauthorblockN{Student Number}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper investigates the communication and tracking capabilities of two Pololu 3Pi+ robots using IR pulse emissions for leader-follower formation. The study explores the relationship between bump sensor readings and the distance between the robots, identifying optimal communication ranges (3-7 cm) and leader rotation angles (±50°). Various ON-times for IR pulses (0.1 ms to 2 ms) were tested, with 0.3 ms found to be optimal for minimizing sensor errors. The findings also highlight the impact of ambient light and pulse emission duration on the follower’s ability to track the leader, and offer solutions for improving tracking robustness.
+\end{abstract}
+
+
+\section{Introduction}\label{sec:intro}
+Multi-robot systems have emerged as a compelling area of research due to their ability to accomplish tasks more effectively compared to single robot systems, leveraging distributed sensing, spatial diversity, and scalability. Among the various coordination strategies, the leader-follower formation has gained significant attention, enabling cooperative behaviors where one robot (leader) dictates the trajectory, and others (followers) align based on predefined rules or real-time interactions. These formations can vary in structure, ranging from fixed geometries to adaptive and dynamic arrangements. 
+
+Communication between these robots is critical for maintaining the formations, with wireless methods such as WiFi, Bluetooth, and RF are generally employed for their range, versatility and the volume of data that can be passed through. However, IR-based communication offers distinct advantages, including low power consumption, minimal interference, precise directional signaling and low development cost, making it particularly effective for a laboratory setting.
+
+The Pololu 3Pi+ is an affordable differential-drive robot equipped with various sensors namely, line sensors, IR-based bump sensors for collision detection and Inertial measurement unit (IMU). The bump sensors, mounted at the front of the robot, consist of emitters on the top side of the PCB and receivers on the bottom. These sensors can operate in either analog or digital modes. In analog mode, raw IR readings are directly acquired, while in digital mode, a timer-based approach measures the capacitor discharge time, modulated by the current controlled through IR signal intensity. As per the documentation [1] only the left bump sensor has been given the provision to operate in both modes while the right bump sensor can only be operated in digital mode. 
+In the leader-follower setup, one robot assumes the leader role, while the other acts as the follower. 
+
+\subsection{Approach 1: Straight}
+Both robots face the same direction, with the leader wearing a plastic shell and the follower operating without one. The follower uses its front-mounted bump sensors to emit and receive IR light for tracking. A significant limitation of this approach is the curvature of the leader’s shell, which causes IR light to scatter in multiple directions, increasing the likelihood of signal loss and tracking failure.
+\subsection{Approach 2: Facing}
+The robots face each other, with the leader emitting IR light through its own bump emitters and the follower receiving it via its front-mounted bump sensors. This configuration reduces signal scattering and improves reliability, as the IR signal directly aligns with the follower's receiver. It is worth noting that the leader will be moving in reverse in contrast to the previous approach.
+
+The primary objectives of this work are to determine the effective communication distance between the leader and follower robots using IR-based sensing and to establish the allowable range of in-place rotations of the leader within which the follower can reliably detect the IR signals. These parameters will be experimentally validated through tasks such as waypoint navigation to assess the accuracy of the communication system under dynamic conditions.
+
+
+\subsection{Hypothesis Statement}
+
+-- Statement --
+
+
+\ref{sec:experiment_method}). 
+
+
+\begin{quote}
+    \emph{
+    Using IR Pulse emissions from the leader enables a smoother relation between bump sensor readings and the distance between the robots.  
+    }
+\end{quote}
+
+The rest of this report proceeds as follows: Section \ref{sec:implementation} describes the system we have design and used.  \emph{You should complete this brief description of your report structure}. 
+
+\section{Implementation}\label{sec:implementation}
+
+In this section you should describe the specifics for your implementation such that \textbf{your reader could recreate your work} (or core part of the assessment criteria, \emph{Research Method}).  Your implementation section defines the system we are going to measure experimentally (next section).  If you have used a well understood algorithm or technology you can reference an external source, unless explaining the algorithm/technology provides vital information for the reader regarding your project.  You may wish to present technical information or preliminary results (e.g. a plot of a sensor response) to support and justify your chosen implementation (e.g. why did you do it this way, not another?  does your implementation work?).  If you are going to compare your robotic system against itself then you may need to document your ``baseline" solution and your ``improved" solution. 
+
+\begin{algorithm}
+    
+	\caption{Collect \& Report Samples} 
+    \label{algo:report_samples}
+     \hspace*{\algorithmicindent} \textbf{Input:}\\
+    \hspace*{\algorithmicindent} \textbf{Output:} Array of sensor readings, $R$\\
+    \begin{algorithmic}[1]
+        \State $MaxSamples \leftarrow 10$
+        \For {$i \leftarrow 0$ to $MaxSamples$}  \Comment{Collect Samples}
+            \State \textbf{do} Algorithm 1
+            \State $R[i] \leftarrow t_{elapsed}$
+            \State delay(200)
+        \EndFor
+        \item[] 
+        \While{ true } \Comment{Report Results}
+            \State Serial.println( ``Results:" )
+            \For {$i \leftarrow 0$ to $MaxSamples$}
+            \State Serial.println( $R[i]$ )
+            
+            \EndFor
+            \State delay(1000) 
+        \EndWhile
+	\end{algorithmic} 
+\end{algorithm}
+
+It can be a good idea to include pseudocode (see Algorithm \ref{algo:report_samples}), and you may also want to include equations in a clear format such as eq.\ref{eq:emc2}.  
+
+\begin{equation}\label{eq:emc2}
+E=mc^2
+\end{equation}
+
+If it helps to communicate, consider a block diagram to communicate the architecture of your robotic system (such as the flow of information between system components), a flow-chart to describe a sequence of events or behaviours, or something like a state-diagram to describe your robot controller/behaviours.  Rather than attempt to use all of these, consider which are most important to include to provide sufficient detail to allow your work to be reproduced.
+
+Remember that, to design an experiment - and therefore to identify the experiment variables - we first have to fully understand what system we have built.  The experiment variables come out of the system we have built and used.
+
+\section{Experiment Methodology}\label{sec:experiment_method}
+The experimental setup consists of two Pololu 3Pi+ robots configured in the facing approach, where the leader emits IR signals, and the follower detects them using its front-mounted bump sensors. These bump sensors operate in digital mode. Additional weights are added to both robots to reduce jitter during sudden stops after motion, ensuring stable operation. 
+
+
+\subsection{Experiment 0A}
+The bump sensors of the follower robot are calibrated and made to operate only in ambient lighting conditions.
+
+\subsection{Observation 0A}
+The bump sensors of the follower robot are calibrated and made to operate only in ambient lighting conditions.
+
+\subsection{Experiment 0B}
+The robots were configured in the Facing Approach with the leader fixed in position while the follower was moved along a straight line directly facing the leader. The wheel-to-wheel distance between the robots varied from 9 cm to 13 cm.
+
+\subsection{Observation 0B}
+Continuous Emissions from the leader seem to discharge the capacitors in the follower's bump sensors very quickly, despite the large distance (approximately 15 cm) between the robots.
+
+\subsection{Experiment 1}
+The same setup as Experiment 0B was followed, along with a goal to establish a relationship between the bump sensor readings and the distance between the robots, ultimately identifying an optimal distance range for practical use. The evaluation criterion was minimizing the difference between the left and right bump sensor readings, as ideal straight-line motion requires both sensors to provide equal readings for accurate alignment.
+The pulse emission method involves emitting IR pulses with varying duty cycles, where the ON times ranged from 0.1 ms to 2 ms. During the remaining time within each cycle, the emitter was turned OFF, ensuring a consistent loop time of 6 ms as determined from observation 0A. 
+
+\subsection{Observation 0B}
+Continuous Emissions from the leader seem to discharge the capacitors in the follower's bump sensors very quickly, despite the large distance (approximately 15 cm) between the robots.
+
+
+  
+
+\subsection{Overview of Method}
+Describe to the reader the general structure and procedure of your experiment. You should provide a specification a bit like a cake recipe.  For example: how long does your experiment last?  how many repeated trials do you use?  how many alternate scenarios are there?
+
+\subsection{Discussion of Variables}
+You should outline the key variables within your experiment. This will help your reader to later believe your results are credible and not confused (confused means, too many things changing at once).
+\begin{itemize}
+    \item \textbf{Independent Variable}: This is the part of your experiment which you are changing so that you hope to observe a measurable/observable change in performance.  Clearly identifying the independent variable is the most effective way to help your reader to understand your experiment.  Ideally we want only one independent variable.  This isn't always possible, so you may need to describe a scheme of varying two independent variables, or a sweep of many independent variables, to attempt to reveal the true effect.  Rememeber to clearly state how the independent variable is changed.  For example, the independent variable is one of three controllers described in section \ref{sec:implementation}.  Or for example, the parameter $\theta_{m}$ (see section \ref{sec:implementation}) is varied across the range [ -1.0 : +1.0 ] in 0.1 increments, producing 20 values to test.
+    \item \textbf{Dependent Variable(s)}: These are the aspects of your system in which you hope to observe a measurable change.  It is useful to think of the dependent variable as the ``raw data" you collect.  This could be, values of kinematic theta, an external measurement of how far a box is pushed, values of PID feedback, etc.  Remember to document how often data is collected, how consistently, over what duration, with what precision, etc.  Later, you will describe the design or selection of appropriate \emph{metrics} to process and analyse the dependable variable.  
+    \item \textbf{Controlled Variables}: These are the parts of your experiment (task, hardware, software, environment) which \emph{could} vary and so impact your results, but which you have controlled to mitigate their effect.  Use this to clearly demonstrate that you understand the complexity of your robotic system, by identifying what could impact results, but which you have recognised and controlled.  This will increase the reader's trust that you know what you are doing and you are producing rigorous work.
+\end{itemize}
+
+\subsection{Discussion of Metric(s)}
+
+Metrics are ways to process dependent variables to gain insight and further understanding.  If we process results it also means we may introduce some subjectivity or bias. Therefore, it is imperative that you discuss which metrics you use, how and why.  Describe your metrics in the most exact way possible, often using equations is best.  You want your reader to be able to reproduce your work, which includes how you have analysed your results.
+
+Examples of simple metrics include the \emph{mean} or \emph{median}. 
+It would be important to discuss with the reader why you have selected these in particular, but also what limitations they may have.  For example, could using the mean obscure some important findings?  Therefore, discussing and using a metric often involves \emph{context} - what are we measuring, how, and what is the metric intended to further reveal?  We may also use more than one metric to attempt to mitigate a limitation.  Not all limitations can be solved, but a metric can still have value.
+
+It is also possible and common to design a new metric.  This is because robotic technology is often new and advancing quickly - therefore, it may not have been studied before, and so we cannot draw on an existing metric.  As a simple example, in your study it may be important to understand the difference between left and right wheel speeds, and to collate this into a single measure, where you can then compare this single measure of system-A against system-B.  It is useful to name a term (a new, unique ``name") for your metric, and define the equation. For example:
+\begin{equation}
+    S_{T} = \frac{\sum\limits_{t=1}^{100} | S_{L} - S_{R} |}{100}
+\end{equation}
+
+where $S_{T}$ is the mean absolute difference in wheel speed between the left wheel speed ($S_{L}$) and right wheel speed ($S_{R}$), across all measurements taken in a single trial (t=[1:100]).  By defining the term for your metric, we would then expect to see this reported and discussed in the results.  
+
+A metric is not your choice of graphs or plots to use.  
+
+% Use the following figure syntax to create a figure across
+% two columns.  Note that, Latex will attempt to place this 
+% at the top of the current page. If you find your figure goes 
+% to the last page, then move this whole \begin{figure} block
+% earlier in your document to get it to display on an earlier 
+% page.  It can take a bit of fiddling to get it right.
+\begin{figure*}[]
+    \centering
+    \includegraphics[width=\textwidth]{line_example.png}
+    \caption{Use the caption to give the context of the plot to the reader.}
+    \label{fig:lineplot_example}
+\end{figure*}
+
+\section{Results}\label{sec:results}
+
+In this section you should present your results.  How to report and discuss results varies within each discipline.  In general, use the Results section to provide a focused, high-detail analysis/observation of your system. Later, use the Conclusion section to discuss the broader, more general implications of your results and study.   
+
+You can find help and advice on plotting high quality graphs via Python and Google Colab at the link provided for this reference: \cite{plottingGuidance}.
+
+A common mistake is to rely on only \emph{qualitative} results, or to rely too-heavily on \emph{qualitative} results.  A qualitative result can be generally understood as a result which represents some quality, but which still requires a lot of subjective judgement.  For example, a plot of how a dependent variable varies over time, for one trial, is a qualitative result.  It is not incorrect - it may be useful to discuss a particular attribute of performance.  But if we rely on qualitative results, we are asking the reader to agree with our subjective judgement - which is a weak scientific argument.
+
+\emph{Quantitative} results attempt to quantify performance or a phenomenon by establishing a ``quantity" of a measurement.  For example, by repeating many trials and then plotting the mean and distribution of a result, we learn how the system performed in general (the mean) and how much it varied (the distribution).  To improve this further, we may compare a quantitative result between two systems or scenarios to understand how separate the performance is - for example, if the distributions of the two quantified results do not overlap, we might take this as evidence that they perform very differently.  Therefore, a quantitative result can help to make much more confident and concrete statements about an observable effect.  The reader is much more likely to agree with your scientific argument that the measured performance appears different and separate between systems - it is evidenced.
+
+In general, it is best to aim for both \emph{quantitative} results and \emph{qualitative} results.  A common question is ``which results should I include?".  The only answer is ``the results which help you to evidence an argument about the knowledge gained".  Therefore, it is important to make an appropriate selection of quantitative and qualitative graphs to help you to communicate your work.  
+
+You should use subsections where they aid in clarity.  Usually, if you have described experiment scenarios in your Experiment Method (section \ref{sec:experiment_method}), we would see the structure reflected (repeated) here again in the results. For instance, it may be useful to present results for a ``baseline" system, then results for an ``improved" system, and then finally results which consider both ``baseline" and ``improved" systems together.  Avoid repetition - for example, don't include a plot for System-A, a plot for System-B, and then a plot of both System-A and System-B.  In this example, we only need the last plot.  Ensure a graph or figure is explicitly discussed and therefore has purpose.  If a plot it is not referenced and discussed it will be confusing for the reader, and it hasn't helped you to communicate your argument.  
+
+When presenting results, aim for a presentation which clearly communicates an insight. Avoid making the reader do extra work - for example, if you are going to compare two results, put them on the same plot.  Avoid a need for the reader to make their own interpretation - instead, write guidance on what to observe, how/where, and what it means - and do this by referencing your figures.  For example, in figure \ref{fig:boxplot_example} we can observe a single outlier at \emph{distance=35}, which is believed to have occurred because... (you would write your understanding here).
+
+\begin{figure}[]
+    \centering
+    \includegraphics[scale=0.5]{boxplot_example.png}
+    \caption{Use the caption to give the context of the plot to the reader.}
+    \label{fig:boxplot_example}
+\end{figure}
+
+For example, a large table of all the individual data requires the reader to do a lot of work to find out what is important.  It is also difficult to spot outliers or patterns in a table of numbers.  Statistics are important, but they can also be misleading (see this great example on Wikipedia\cite{anscombesQuartet}). Therefore, the better communication of results are typically visual plots.   
+
+Because you have designed a robust experiment method that has many repeated trials, you will almost \emph{always} want to plot the distribution of your results.  This gives the reader confidence that you have done repeated trials, and we can learn about how reliable the performance was (etc).  We can see that in figure \ref{fig:lineplot_example} the distribution is represented as a shaded region (a confidence interval of 95\%) and figure \ref{fig:boxplot_example} is a boxplot with whiskers.  
+
+Remember to label all axis, caption all graphs, figures and tables, and to reference these elements in the report text (e.g. see figure \ref{fig:lineplot_example}) - never require a reader to have to come to their own conclusion or understanding, explain what they are looking at.  Remember to attempt to give an explanation for any anomalies in your results.   
+
+Lastly, a simple but major flaw in presenting results is to use label text that is too small to read.  If the reader cannot read your plot labels, axis labels, etc - then they cannot actually understand your results.  Therefore, you don't have any meaningful results.
+
+
+\section{Discussion and Conclusion}\label{sec:discussion_conclusion}
+
+Begin your discussion and conclusion by re-stating your hypothesis.  You can literally copy-and-paste your hypothesis here.  
+
+
+\begin{quote}
+    \emph{
+    Because the VL1680X has been identified as an active sensor with ... limitations, we hypothesise that:
+    by applying ... filtering to the sensor we could negate ..., and so predict a measurable improvement of the sensor when varying ... conditions.  
+    }
+\end{quote}
+
+Make a discussion of what your results showed - whether this supported or refuted your hypothesis. Try not to respond to your hypothesis as if you were right or wrong, or successful or unsuccessful.  Instead, evaluate your hypothesis for whether it helped you to learn something - was it a good question or prediction to make?  Was it useful in this way?  If not, in what way does the hypothesis need adjustment, to guide future experiments?
+
+Remember that you can again reference back to your own figures or subsections for clarity.  It may be that the results were mixed (supporting and refuting) and you should discuss that here. In your discussion, use this as another opportunity to demonstrate/evidence your understanding. Try to avoid stating the obvious - instead, use analysis/evaluation/synthesis to show that you understand \emph{how} and \emph{why} you saw the results you did. 
+
+Use the Conclusion section to discuss the implications of your study.  This should therefore link back to your introduction, which began with a broad statement of the problem area.  Now, with your results providing evidence, you could attempt to make recommendations for applications in this area or for future studies.
+
+This is also a good opportunity to evaluate your experiment and project as a whole.  You may wish to further discuss the limitations of the study (e.g. the difficulty of controlled/dependent variables, or any problems you faced in your project).  When you did discover limitations in your method, use this to illustrate that you understand the issue by detailing how it could be rectified in future work.  When making a recommendation for future work ensure that this is a clear advancement from the understanding you have gained and not wild speculation.  It is not useful to see future work like ``I would use a high resolution doppler radar instead" - because this doesn't improve our understanding of your reported work, or how your work could be advanced in a meaningful way.
+
+Finally - it is not necessary to strictly adhere to this template.  Please use your supervision meetings to discuss the best structure and communication of your work as it develops!
+
+\bibliographystyle{ieeetr} 
+\bibliography{biblio}
+
+
+\end{document}

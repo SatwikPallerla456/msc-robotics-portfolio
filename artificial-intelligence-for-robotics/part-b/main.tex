@@ -1,0 +1,230 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\geometry{a4paper, margin=1in}
+
+\title{SEMTM0016 Coursework – Part B Report}
+\author{Satwik Pallerla \\ Student ID: 2389532}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\hrule
+\vspace{1cm}
+
+\section{Introduction}
+In this report, We address three Reinforcement Learning (RL) tasks for HeroBot's MazeDungeon navigation environment. The MazeDungeon environment is a grid-based world where the agent (HeroBot) must reach a specified target without crashing into walls. Each state in the maze environment consists of the agent's position, direction (facing north, south, east, or west), and the target's position.
+
+The tasks explored are:
+\begin{itemize}
+    \item \textbf{Q1:} Generating simulation rollouts using different policies (Random, All-Forward, and Custom) in a $6\times 6$ grid.
+    \item \textbf{Q2:} Employing model-based methods (Policy Iteration and Value Iteration) on an $8\times 8$ grid.
+    \item \textbf{Q3:} Using model-free methods (Monte Carlo and Temporal Difference learning) on a $10\times 10$ grid.
+\end{itemize}
+
+\section{Simulation \& Policies}
+\subsection{Task and Algorithm Choices}
+The first task requires us to generate and store trajectories (or “rollouts”) of the agent’s interaction with a $6\times 6$ MazeDungeon environment using three predefined policies:
+\begin{enumerate}
+    \item \textbf{Random Policy}: Uniformly samples from actions $\{0, 1, 2\}$, corresponding to turning left, turning right, or moving forward.
+    \item \textbf{All-Forward Policy}: Always selects the “move forward” action ($a=2$).
+    \item \textbf{Custom Policy}: A simple heuristic that attempts to avoid walls by turning when detecting an obstacle ahead and moving forward otherwise, while trying to make progress toward the target’s approximate location.
+\end{enumerate}
+
+\subsection{Implementation Details}
+\paragraph{State Representation:}
+We represent each state as a tuple $(x, y, d, tx, ty)$, where $(x, y)$ is the agent’s position on the grid, $d$ is the agent’s current facing direction (encoded as 0,1,2,3 for each cardinal direction), and $(tx, ty)$ is the target position.
+
+\paragraph{Rollout Procedure:}
+The logic for a generic rollout function is as follows:
+\begin{enumerate}
+    \item Reset the MazeDungeon environment to obtain an initial observation, which is then transformed into a state tuple.
+    \item Initialize an empty buffer to store the trajectory.
+    \item For a maximum of 100 timesteps:
+    \begin{enumerate}
+        \item Convert the latest observation to the appropriate state format $(x, y, d, tx, ty)$.
+        \item Use the chosen policy (Random, All-Forward, or Custom) to select an action $a$.
+        \item Execute the action in the environment, receiving the next observation, reward, and termination flags.
+        \item Append the step $(s, a, r, \text{done}, \text{truncated})$ to the trajectory buffer.
+        \item Stop the rollout if the episode is terminated or truncated.
+    \end{enumerate}
+    \item Return the complete trajectory.
+\end{enumerate}
+
+\paragraph{Policy Logic:}
+\begin{itemize}
+    \item \textbf{Random Policy}: For a given state, the action is selected uniformly at random from \{0, 1, 2\}, ensuring no bias toward any action.
+    \item \textbf{All-Forward Policy}: Regardless of the state, the action is fixed to 2 (move forward). This policy ignores obstacles and often leads to collisions.
+    \item \textbf{Custom Policy}: 
+    \begin{enumerate}
+        \item Calculate the next position based on the current direction.
+        \item If the next position is out of bounds (a wall), turn left or right randomly.
+        \item If moving forward is safe, prioritize moving toward the target by comparing the agent’s current direction with the relative position of the target (e.g., if facing north and the target is south, turn randomly but move forward otherwise).
+    \end{enumerate}
+\end{itemize}
+
+\subsection{Key Findings}
+Through multiple runs (each with 10 episodes), the three policies showed significantly different performances in a $6\times6$ maze. Table~\ref{tab:q1} summarizes the results:
+
+\begin{table}[h]
+    \centering
+    \caption{Policy Performance Comparison (10 episodes each)}
+    \label{tab:q1}
+    \begin{tabular}{lcc}
+        \toprule
+        Policy & Successes & Failures \\
+        \midrule
+        Random & 1 & 9 \\
+        All-Forward & 0 & 10 \\
+        Custom Policy & 3 & 7 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Critical Analysis}
+\begin{itemize}
+    \item \textbf{Custom Policy Effectiveness}: The 30\% success rate demonstrates basic obstacle avoidance helps, but remains limited in complex navigation. This outperforms random (10\%) and all-forward (0\%) baselines but leaves room for improvement.
+    \item \textbf{Random Policy Surprise}: The single success case shows pure chance can occasionally navigate simple mazes through lucky action sequences.
+    \item \textbf{Failure Analysis}: The custom policy's 70\% failure rate stems from lacking path memory and target-oriented planning beyond immediate obstacles.
+\end{itemize}
+
+\section{Model-Based Reinforcement Learning}
+\subsection{Task and Algorithm Choice}
+For the second task, we shift to an $8\times 8$ MazeDungeon environment. The objective is to:
+\begin{enumerate}
+    \item Construct a transition model $T(s,a) \to s'$ and a reward model $R(s,a)$ from the environment (i.e., we “simulate” the environment or explicitly store transitions and rewards).
+    \item Apply \textbf{Policy Iteration} and \textbf{Value Iteration} to obtain an optimal value function and policy. We use a discount factor of $\gamma = 1.0$ since the MazeDungeon episodes are typically short and we want to encourage quick completion.
+\end{enumerate}
+
+\subsection{Implementation}
+\paragraph{Model Estimation:}
+\begin{enumerate}
+    \item \textbf{State Extraction}: Collect all unique states encountered during random policy rollouts.
+    \item \textbf{Transition Model}: For each state-action pair $(s, a)$, simulate the action in the environment and record the deterministic next state $s'$.
+    \item \textbf{Reward Model}: Record the immediate reward $R(s,a)$ received after executing action $a$ in state $s$.
+\end{enumerate}
+
+\paragraph{Policy Iteration:}
+\begin{itemize}
+    \item \textbf{Policy Evaluation}: For a given policy $\pi$, iteratively compute the value function until convergence:
+    \[
+    V(s) \leftarrow R(s,\pi(s)) + \gamma \sum_{s'} T(s,\pi(s),s')\,V(s').
+    \]
+    \item \textbf{Policy Improvement}: Update the policy greedily based on the current value function:
+    \[
+    \pi(s) \leftarrow \arg\max_a \bigl[R(s,a) + \gamma \sum_{s'} T(s,a,s')\, V(s')\bigr].
+    \]
+    \item Repeat evaluation and improvement until the policy stabilizes.
+\end{itemize}
+
+\paragraph{Value Iteration:}
+\begin{itemize}
+    \item Directly update the value function by iterating over all states and actions:
+    \[
+    V(s) \leftarrow \max_{a} \Bigl[ R(s,a) + \gamma \sum_{s'} T(s,a,s')\,V(s') \Bigr].
+    \]
+    \item Terminate when the maximum change in $V(s)$ across all states falls below a threshold (e.g., $10^{-6}$).
+\end{itemize}
+
+\subsection{Key Findings}
+Model-based methods revealed significant value estimation differences. Table~\ref{tab:q2} compares results for selected states:
+
+\begin{table}[h]
+    \centering
+    \caption{Model-Based Algorithm Performance}
+    \label{tab:q2}
+    \begin{tabular}{llcc}
+        \toprule
+        Algorithm & State $(x,y,d,tx,ty)$ & Value & Best Action \\
+        \midrule
+        Value Iteration & (2,4,2,6,6) & -1000.00 & 0 \\
+        Policy Iteration & (2,4,2,6,6) & -150.00 & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent Critical observations:
+\begin{itemize}
+    \item \textbf{Value Iteration}: Produced extremely low values (-1000) due to pessimistic cumulative penalty assumptions
+    \item \textbf{Policy Iteration}: Achieved moderate values (-150) through iterative policy refinement
+    \item \textbf{Action Consistency}: Both algorithms agreed on optimal actions despite value disparities
+\end{itemize}
+
+\section{Model-Free Reinforcement Learning}
+\subsection{Task and Algorithm Choice}
+For the third task, we use a $10\times10$ grid and tackle the environment with \textbf{model-free} RL techniques, specifically \textbf{Monte Carlo} (MC) and \textbf{Temporal Difference} (TD) methods. We aim to learn a value function (and implicitly a policy) without explicitly modeling transitions.
+
+\subsection{Implementation}
+\paragraph{Monte Carlo (MC) Logic:}
+\begin{enumerate}
+    \item Generate full trajectories using the random policy.
+    \item For each state $s$ encountered in a trajectory, compute the cumulative discounted return $G_t$ from that state onward:
+    \[
+    G_t = \sum_{k=0}^{T-t-1} \gamma^k R_{t+k+1}.
+    \]
+    \item Update the value estimate for $s$ incrementally:
+    \[
+    V(s) \leftarrow V(s) + \alpha \left(G_t - V(s)\right),
+    \]
+    where $\alpha = 1/N(s)$ (decaying learning rate based on visit count $N(s)$).
+\end{enumerate}
+
+\paragraph{Temporal Difference (TD) Learning Logic:}
+\begin{enumerate}
+    \item For each step $(s, a, r, s')$ in a trajectory, update the value estimate using the observed reward and the current estimate of $s'$:
+    \[
+    V(s) \leftarrow V(s) + \alpha \left(r + \gamma V(s') - V(s)\right).
+    \]
+    \item Unlike MC, TD updates values incrementally after each step, requiring no full episode completion.
+\end{enumerate}
+
+\subsection{Evaluation}
+Table~\ref{tab:q3} shows final value estimates from 2000 episodes:
+
+\begin{table}[h]
+    \centering
+    \caption{Model-Free Value Estimates (10x10 Grid)}
+    \label{tab:q3}
+    \begin{tabular}{lll}
+        \toprule
+        State & MC Estimate & TD Estimate \\
+        \midrule
+        (1,1,2,8,8) & -100.00 & -1.30 \\
+        (1,2,0,8,8) & -100.00 & -1.36 \\
+        (1,4,2,8,8) & -100.00 & -1.01 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Key Insights:}
+\begin{itemize}
+    \item \textbf{Monte Carlo Limitations}:
+    \begin{itemize}
+        \item All MC estimates remained at -100 (immediate failure penalty)
+        \item Indicates insufficient exploration of successful trajectories
+    \end{itemize}
+    \item \textbf{TD Learning Advantages}:
+    \begin{itemize}
+        \item Developed nuanced estimates (-1.01 to -1.36)
+        \item Values suggest anticipation of near-term failures (1-2 steps)
+        \item Demonstrates incremental learning capability
+    \end{itemize}
+\end{itemize}
+
+\section{Conclusion}
+In this report, three main contributions were demonstrated:
+\begin{enumerate}
+    \item \textbf{Policy Rollouts (Q1)}: Basic policies showed limited success (Random: 10\%, Custom: 30\%) in 6x6 grids, highlighting the need for smarter navigation.
+    \item \textbf{Model-Based Methods (Q2)}: Value Iteration (-1000 values) vs Policy Iteration (-150 values) revealed algorithmic differences in value estimation, though both agreed on optimal actions.
+    \item \textbf{Model-Free Learning (Q3)}: TD methods (-1.3 values) outperformed MC (-100 values) through incremental updates, showing better adaptability.
+\end{enumerate}
+
+Future work should explore hybrid approaches combining model-based planning with model-free adaptation, and implement deep RL techniques for larger grid environments.
+
+\end{document}

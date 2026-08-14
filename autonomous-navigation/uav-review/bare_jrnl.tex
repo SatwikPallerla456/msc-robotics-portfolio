@@ -1,0 +1,60 @@
+
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{url}
+
+% Paper title and author information
+\title{Advancements in UAVs Navigation System: A Review of Path Planning and Motion Control Algorithms for Autonomous Systems}
+\author{Satwik Pallerla}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In recent years, robotics has witnessed significant advancements in path planning and motion control algorithms for autonomous systems. This review paper explores nine research papers that showcase the progress made in the field. These papers cover topics including quadcopter trajectory planning, mobile robot navigation, obstacle avoidance, kinodynamic motion planning, and more. The developments discussed highlight efforts to address challenges posed by complex environments, limited computational resources, and dynamic obstacles.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Path planning, motion control, robotics, trajectory optimization, quadrotors, sampling-based methods.
+\end{IEEEkeywords}
+
+\section{Introduction}
+In the realm of robotics, the pursuit of creating autonomous systems capable of intelligent decision-making and adaptive navigation has been an enduring quest. Researchers have developed advanced path planning and motion control algorithms to navigate complex environments, avoid obstacles, and optimize trajectories. This paper reviews nine significant contributions in this domain.
+
+\subsection{Key Contributions}
+\begin{itemize}
+    \item Sampling-based methods, e.g., RRT and RRT*, for high-dimensional path planning.
+    \item Quadrotor trajectory optimization using Quadratic Programming.
+    \item Real-time obstacle avoidance for dynamic environments.
+    \item Kinodynamic motion planning for legged and wheeled robots.
+\end{itemize}
+
+\section{Related Study}
+The reviewed research spans advancements in quadrotor navigation, potential field-based methods, and dynamic obstacle avoidance. For instance, Wang et al. proposed kinodynamic motion planning for quadruped robots, while Arshad et al. focused on indoor navigation using quadratic programming.
+
+\section{Methodology}
+Each methodology reviewed incorporates unique techniques:
+\begin{itemize}
+    \item \textbf{RRT*}: Guarantees asymptotic optimality through rewiring techniques.
+    \item \textbf{Potential Fields}: Uses attractive and repulsive forces to guide robots safely.
+    \item \textbf{Kinodynamic Planning}: Integrates dynamics for trajectory feasibility.
+\end{itemize}
+
+\section{Experimentation \& Results}
+Experimental setups demonstrated the efficacy of each approach in both simulation and real-world scenarios. For instance:
+\begin{itemize}
+    \item \textbf{RRT*}: Showed improved success rates and optimal paths in dynamic setups.
+    \item \textbf{Quadrotor Navigation}: Generated smooth, collision-free trajectories in indoor environments.
+    \item \textbf{Potential Fields}: Highlighted simplicity but required parameter fine-tuning to avoid local minima.
+\end{itemize}
+
+\section{Conclusion}
+The research papers analyzed provide valuable insights into robotic path planning and motion control. Key advancements include sampling-based methods, real-time trajectory optimization, and integration of kinodynamic constraints. These methodologies pave the way for robust autonomous systems capable of navigating complex, dynamic environments.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

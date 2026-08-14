@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{multicol}
+\usepackage{tabularx}
+
+\title{\textbf{AI-Enhanced UWB-SLAM for Collaborative Multi-Robot Mapping}\\
+\large Robotics Research Technology and Methods (RRTM) -- Research Proposal}
+\author{Satwik Pallerla \\
+Supervisor: Dr. Hamidreza Nemati \\
+\small University of Bristol -- MSc Robotics}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section*{Abstract}
+We present an \textbf{AI-driven, UWB-assisted SLAM} framework for \textbf{multi-robot mapping} in \textbf{dynamic, GPS-denied} environments. By combining \textbf{Ultra-Wideband (UWB)} ranging with \textbf{CNN-based feature extraction} and \textbf{Graph Neural Networks (GNNs)} for decentralized coordination, we seek improved \textbf{localization accuracy}, \textbf{map consistency}, and \textbf{scalability}. The following sections define our \textbf{Aims and Objectives}, provide a strong \textbf{Motivation}, position the project within the \textbf{Literature}, assess its potential \textbf{Impacts}, outline a detailed \textbf{Risk Register}, and propose a robust \textbf{Timeline}.
+
+\section{Aims and Objectives}
+
+\subsection{Aim}
+Develop an \textbf{AI-driven, UWB-assisted SLAM framework} that enables \textbf{collaborative multi-robot mapping} in unpredictable indoor settings, prioritizing \textbf{high localization accuracy}, \textbf{adaptability}, and \textbf{decentralized coordination}.
+
+\subsection{Objectives}
+\begin{enumerate}[label=\arabic*)]
+    \item \textbf{Design a UWB + CNN-SLAM System}: Improve mapping accuracy under dynamic or low-texture conditions using deep learning for robust feature extraction.
+    \item \textbf{Implement a Decentralized Multi-Robot Framework}: Employ GNNs to facilitate real-time map-building and communication among multiple robots without reliance on a single central node.
+    \item \textbf{Validate Through Simulation and Real Trials}: Benchmark performance (e.g., accuracy, speed, computational load) in both simulated (ROS/Gazebo) and physical robot experiments.
+    \item \textbf{Compare Against Conventional SLAM}: Demonstrate quantitative benefits in accuracy and scalability, ensuring the framework is an improvement over classical methods.
+\end{enumerate}
+
+\section{Motivation}
+Multi-robot systems are increasingly adopted for logistics, surveillance, and disaster response. However, \textbf{traditional SLAM} often struggles when:
+\begin{itemize}
+    \item \textbf{Environments are dynamic}: Moving obstacles and changes in lighting conditions degrade the performance of conventional mapping techniques.
+    \item \textbf{Large multi-robot fleets} must share data: Centralized architectures become computationally expensive and introduce bottlenecks.
+    \item \textbf{GPS is unavailable or unreliable}: Indoor or cluttered environments require alternative positioning methods for accurate localization.
+\end{itemize}
+
+Integrating \textbf{UWB-based localization} for stable ranging and \textbf{AI-based feature extraction} for robust mapping can significantly \textbf{reduce drift} and \textbf{boost real-time adaptability}. Achieving a feasible multi-robot approach can enhance operational safety and throughput in \textbf{industrial, commercial, and humanitarian contexts}.
+
+\section{Literature Review}
+
+\subsection{Classical SLAM Limitations}
+Simultaneous Localization and Mapping (SLAM) algorithms such as ORB-SLAM, RTAB-Map, and Google Cartographer have seen wide adoption in single-robot systems for nearly a decade. While these methods perform adequately in relatively static indoor conditions, they exhibit the following challenges:
+\begin{itemize}
+    \item \textbf{Low-Texture or Repetitive Surfaces}: Traditional feature extraction (e.g., SIFT, ORB) struggles in visually homogeneous regions, leading to ambiguous map features.
+    \item \textbf{Dynamic Environments}: Moving objects cause outlier matches, ultimately introducing drift or even complete failure.
+    \item \textbf{Scaling to Multi-Robot}: Centralized graph optimization becomes increasingly large as more robots’ data is fused, causing high computation and communication overheads in real-time scenarios.
+\end{itemize}
+Despite these limitations, classical SLAM frameworks remain foundational due to their robust geometric pipelines and well-understood optimization frameworks. However, real-world deployments in cluttered or GPS-denied settings underscore the need for more adaptive, AI-driven solutions.
+
+\subsection{UWB for Multi-Robot Localization}
+Ultra-Wideband (UWB) has emerged as a powerful tool for indoor ranging, offering:
+\begin{itemize}
+    \item \textbf{High Accuracy}: Decimeter-level precision in GPS-denied environments.
+    \item \textbf{Penetration}: Resilience to partial occlusions or mild non-line-of-sight.
+    \item \textbf{Low Power Usage}: Beneficial for battery-limited multi-robot platforms.
+\end{itemize}
+Several works highlight UWB’s multi-robot applicability:
+\begin{itemize}
+    \item \textbf{Sutera et al.}~\cite{sutera2020indoor} merged UWB constraints with deep RL-based local navigation, improving indoor autonomy under noisy signals.
+    \item \textbf{Zhou et al.}~\cite{zhou2022online} fused LiDAR and UWB in a multi-robot SLAM framework to reduce drift over large indoor areas.
+    \item \textbf{Wang et al.}~\cite{wang2020uwb} integrated UWB into heterogeneous UAV–ground robot teams, illustrating its versatility.
+    \item \textbf{Premachandra et al.}~\cite{premachandra2023uwb} proposed an anchorless “UWB Radar SLAM” for vision-denied indoor environments.
+    \item \textbf{Tu et al.}~\cite{tu2024uwb} addressed non-line-of-sight (NLOS) ranging errors by applying machine learning for distance correction.
+\end{itemize}
+Although UWB effectively reduces pose drift, many of these solutions do not leverage deep-learning-based feature extraction or advanced decentralized methods for large-scale multi-robot teams.
+
+\subsection{AI-Driven Feature Extraction and Collaborative SLAM}
+Deep learning has significantly expanded the capabilities of SLAM and multi-robot navigation:
+\begin{itemize}
+    \item \textbf{CNN-Based Descriptors}: These outperform classical SIFT/ORB features in environments with blurred, repeated, or low-texture scenes.
+    \item \textbf{Reinforcement Learning (RL)}: RL-based navigation strategies improve adaptability in dynamic environments, enabling obstacle avoidance and path optimization~\cite{yang2020autonomous}.
+    \item \textbf{GNN-Based Multi-Robot Approaches}: Graph Neural Networks (GNNs) allow decentralized data fusion by modeling each robot as a node and inter-robot constraints as edges, enabling robust pose estimation without centralized processing~\cite{liu2022distributed}.
+    \item \textbf{Olcay et al.}~\cite{olcay2020collective} demonstrated how collective navigation, aided by partial environment data sharing, avoids collisions in unknown indoor spaces.
+    \item \textbf{Guo et al.}~\cite{guo2021autonomous} emphasized the role of multi-modal sensor fusion for dynamic obstacle avoidance, an idea that can be extended to incorporate UWB-based constraints.
+\end{itemize}
+
+\subsection{AI-UWB Integrated Mapping}
+Combining UWB with modern AI for robust multi-robot SLAM is still underexplored. The key research gaps include:
+\begin{itemize}
+    \item \textbf{Distributed UWB-SLAM}: While UWB-based ranging reduces global drift, most implementations lack learned feature extraction and rely on classical odometry/range approaches~\cite{liu2022distributed}.
+    \item \textbf{CNN-SLAM + UWB}: Integrating CNN-driven feature extraction with stable UWB-based range constraints can significantly mitigate sensor dropout and improve map consistency~\cite{sutera2020indoor}.
+    \item \textbf{GNN-Based Collaboration}: The potential of graph neural networks to fuse AI-driven local maps and UWB constraints in a decentralized manner remains largely unexplored.
+    \item \textbf{Chen et al.}~\cite{chen2025survey} broadly surveyed multi-robot navigation strategies, indicating that synergy between decentralized perception, advanced planning, and sensor fusion is a key frontier for next-generation SLAM.
+\end{itemize}
+
+In summary, the literature indicates that \textbf{UWB technology} effectively reduces pose drift, and \textbf{deep learning} approaches (CNNs, RL, GNNs) offer adaptability and scalability for multi-robot mapping. However, the integration of these methods into a unified, distributed framework for \textbf{dynamic, GPS-denied} indoor settings is still evolving, motivating this project’s focus on \textbf{AI-driven, UWB-assisted SLAM} for collaborative multi-robot deployments.
+
+
+
+\section{Impact Assessment}
+\subsection{Positive Impact}
+\begin{itemize}
+    \item \textbf{Enhanced Localization}: Fusing stable UWB signals and CNN-based descriptors mitigates drift even under challenging conditions.
+    \item \textbf{Efficient Collaboration}: GNN-based decentralization scales to large robot fleets, distributing computation and reducing single points of failure.
+    \item \textbf{Real-World Adoption}: The proposed system has strong potential for applications in \textbf{warehouse logistics, rescue missions, and advanced industrial automation}.
+\end{itemize}
+
+\subsection{Potential Negative Impacts}
+\begin{itemize}
+    \item \textbf{Increased Complexity}: AI-based approaches and UWB sensor integration may introduce higher costs and require specialized hardware.
+    \item \textbf{Data Security}: Multi-robot communication channels must implement \textbf{robust encryption and security protocols} to prevent malicious interference or data breaches.
+    \item \textbf{Deployment Overheads}: Implementing a UWB-based infrastructure (if anchor-based) or verifying the accuracy of anchorless methods may require additional calibration, increasing project complexity.
+\end{itemize}
+
+\section{Risk Register}
+
+Managing risks is essential to ensure the smooth execution of the project. The key hazards and their corresponding mitigation strategies are assessed using a \textbf{Severity (S) × Likelihood (L) risk matrix}, where:
+
+\begin{itemize}
+    \item \textbf{Severity (S)}: 
+    \begin{itemize}
+        \item 1 = Minor  
+        \item 2 = Moderate  
+        \item 3 = Serious  
+        \item 4 = Major  
+        \item 5 = Critical  
+    \end{itemize}
+    
+    \item \textbf{Likelihood (L)}:  
+    \begin{itemize}
+        \item 1 = Rare  
+        \item 2 = Unlikely  
+        \item 3 = Possible  
+        \item 4 = Likely  
+        \item 5 = Almost Certain  
+    \end{itemize}
+    
+    \item \textbf{Risk Level (S × L)}:
+    \begin{itemize}
+        \item 1–2 = Low Risk (Negligible)  
+        \item 3–5 = Tolerable Risk  
+        \item 6–12 = Moderate Risk (Requires Control Measures)  
+        \item 15–16 = High Risk (Mitigation Required)  
+        \item 20–25 = Critical Risk (Immediate Action Needed)  
+    \end{itemize}
+\end{itemize}
+
+\subsection{Identified Risks and Existing Control Measures}
+\begin{table}[H]
+\centering
+\caption{Identified Hazards and Existing Control Measures}
+\label{tab:risk_existing}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{p{3cm}X c c c}
+\toprule
+\textbf{Hazard} & \textbf{Existing Control Measures} & \textbf{S} & \textbf{L} & \textbf{Risk Level (S×L)} \\
+\midrule
+
+\textbf{Data loss} 
+& Git version control, weekly cloud backups, external HDD backups
+& 2 & 2 & 4 \\
+
+\textbf{Robot collision} 
+& Low-speed mode, clear testing floor, emergency stop mechanisms
+& 3 & 2 & 6 \\
+
+\textbf{UWB sensor failure} 
+& Protective casing, storage in a stable environment
+& 3 & 2 & 6 \\
+
+\textbf{Network interference} 
+& Stable Wi-Fi/ZigBee, scheduled off-peak usage
+& 2 & 3 & 6 \\
+
+\textbf{Illness / COVID} 
+& Following university guidelines, encouraging remote collaboration
+& 3 & 2 & 6 \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Additional Control Measures and Responsibilities}
+\begin{table}[H]
+\centering
+\caption{Additional Control Measures and Responsibilities}
+\label{tab:risk_additional}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{p{3cm}X c c c p{3cm}}
+\toprule
+\textbf{Hazard} & \textbf{Additional Control Measures} & \textbf{S} & \textbf{L} & \textbf{Revised Risk Level (S×L)} & \textbf{Responsibility} \\
+\midrule
+
+\textbf{Data loss} 
+& Daily incremental backups, redundant remote repositories
+& 2 & 1 & 2 & Researcher / Ongoing \\
+
+\textbf{Robot collision} 
+& Floor markings for movement zones, two-person supervision for tests
+& 2 & 2 & 4 & Lab operator / Each test \\
+
+\textbf{UWB sensor failure} 
+& Keeping spare sensors, weekly cable and component checks
+& 2 & 2 & 4 & Project lead / Weekly \\
+
+\textbf{Network interference} 
+& Continuous network monitoring, switching frequency if interference occurs
+& 2 & 2 & 4 & Network administrator / Each run \\
+
+\textbf{Illness / COVID} 
+& Flexible scheduling for remote work, availability of masks and sanitizers
+& 3 & 1 & 3 & All staff / Ongoing \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Risk Matrix:}
+\begin{itemize}
+\item \textbf{Severity (S):} 1--2 = Minor, 3 = Injury, 4 = Major, 5 = Fatal
+\item \textbf{Likelihood (L):} 1 = Extremely Unlikely, 2 = Unlikely, 3 = Possible, 4 = Likely, 5 = Very Likely
+\item \textbf{Risk (S$\times$L):} 
+1--2: Negligible, 3--5: Tolerable, 6--12: Moderate, 15--16: High, 20--25: Intolerable
+\end{itemize}
+
+\section{Timeline}
+\noindent The official dissertation submission date is \textbf{29 August 2025}; personal milestone is \textbf{25 August 2025}. Proposed phases:
+
+\begin{enumerate}[label=\Roman*)]
+    \item \textbf{Lit Review (Feb 1--Mar 30, 2025)}:  
+    Deeply explore existing AI-based SLAM, UWB methods, and multi-robot frameworks (GNNs).
+    \item \textbf{Algorithm Dev (Apr--May 2025)}:  
+    Implement CNN-SLAM with UWB constraints; prototype GNN for multi-robot collaboration.
+    \item \textbf{Simulation \& Validation (Jun--mid Jul 2025)}:  
+    Evaluate performance in ROS/Gazebo; measure accuracy, speed, and resource usage.
+    \item \textbf{Final Evaluation \& Write-up (mid Jul--25 Aug 2025)}:  
+    Conduct real-robot tests (if feasible); finalize dissertation before personal deadline. Officially submit by 29 Aug.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    % Adjust width as needed (e.g., 0.9\linewidth, \textwidth, etc.)
+    \includegraphics[width=0.9\linewidth]{Gantt Chart for Dissertation Project Timeline.png}
+    \caption{\textbf{Gantt Chart for Dissertation Project Timeline}}
+    \label{fig:gantt}
+\end{figure}
+
+\section{Conclusion}
+By \textbf{leveraging UWB} for robust indoor localization, \textbf{deep CNN} for reliable feature extraction, and \textbf{GNN} for decentralized multi-robot coordination, this project seeks to tackle key limitations of existing SLAM solutions in dynamic, GPS-denied environments.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+
+
+\end{document}

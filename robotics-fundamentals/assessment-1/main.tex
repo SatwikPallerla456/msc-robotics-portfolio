@@ -1,0 +1,482 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper, margin=1in]{geometry} % Adjust margins
+\usepackage{graphicx} % For including images
+\usepackage{amsmath} % For mathematical formulas
+\usepackage{amssymb} % For additional math symbols
+\usepackage{hyperref} % For hyperlinks
+\usepackage{float} % For controlling image placement
+\usepackage{caption} % For customizing captions
+\bibliographystyle{agsm} % Use Harvard-compatible bibliography style
+\usepackage{natbib} 
+
+\title{\includegraphics[width=0.5\textwidth]{image.png}\\[1cm]\textbf{Robotics Fundamentals
+\\Assessment 1}}
+
+\author{ Satwik Pallerla (ID) Ojas Badole (24065191)}
+\date{January 2025}
+
+\textbf{DO check bold letters in PDF/Compiler signifying issues faced my me, I still think report needs so much formatting, text rephrasing and PROOF READING so that we can clearly showcase our work,, just delete these bold letters once correction is done. the last and most important thing is keep tab of workcount. }
+\begin{document}
+
+\maketitle
+\newpage
+
+\tableofcontents % Table of Contents
+\newpage
+
+\section{Introduction}
+This report documents the solutions to a three-part assessment designed to test the understanding and application of robotics fundamentals. The assessment focuses on theoretical concepts, critical analysis, and practical problem-solving using MATLAB as the primary computational tool. Each part of the assessment evaluates specific skills, such as understanding the theory behind the approaches, critically assessing different methodologies, and ensuring the safe operation of robotic manipulators in human environments.
+
+MATLAB, known for its powerful computational capabilities, has been utilized to implement and validate solutions for the given problems. The use of MATLAB allows for accurate numerical analysis, graphical visualization, and algorithmic implementations that support the understanding of robotics fundamentals.
+
+The report is structured to include a detailed explanation of the theory, formulas, methods, results and conclusion.
+
+
+
+\section{Part 1: Lynxmotion Robot}
+\subsection{Theory}
+The Lynxmotion robotic arm is a versatile and modular robotic arm designed for education, prototyping, and hobbyist use. In this assessment we use a Lynxmotion AL5D robot arm. It features 4 degrees of freedom (DOF) plus a functional gripper, making it ideal for learning robotic arm kinematics, control, and programming.
+
+The AL5D is powered by servo motors and is controlled via platforms like Arduino or a USB interface. It supports software like FlowBotics, Python, and Arduino libraries, allowing users to program and automate its movements. Its modular design and robust construction make it a popular choice for teaching robotics principles and experimenting with tasks like object manipulation and trajectory planning.[\cite{lynxmotion_al5d}]
+
+
+Forward kinematics involves determining the position and orientation of the end-effector of a robotic manipulator given its joint parameters. It uses the robot’s geometry and joint angles to compute the Cartesian coordinates of the end-effector. This is fundamental for robotic systems as it enables precise control of the manipulator.
+
+Inverse kinematics, on the other hand, deals with computing the joint parameters required to achieve a specific end-effector position and orientation in Cartesian space. It is more complex than forward kinematics and is critical for trajectory planning and motion control.
+
+The workspace of a robotic manipulator represents the set of all positions that the end-effector can reach, given the physical constraints of the robot's joints and links. Analyzing the workspace helps ensure the manipulator can achieve desired positions while avoiding obstacles.
+
+The Denavit-Hartenberg (DH) convention is a systematic method for modeling robotic manipulators. It describes each link and joint using four parameters: link length (\(a_i\)), link twist (\(\alpha_i\)), joint angle (\(\theta_i\)), and joint offset (\(d_i\)).
+
+\subsection{Formulas and Derivations}
+\textbf{So baiscally this is answer for Part1 A1}
+ The DH table calculated for the Lynxmotion AL5D robotic arm is shown in Table~\ref{tab:dh_parameters}.
+\begin{table}[H]
+    \centering
+    \caption{DH Parameters for Lynxmotion AL5D Robotic Arm}
+    \label{tab:dh_parameters}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        Joint & $\theta_i$ (Rotation) & $d_i$ (Offset) & $a_i$ (Length) & $\alpha_i$ (Twist) \\
+        \hline
+        1 & $q_1$ & $D_1$ & 0 & $\pi/2$ \\
+        2 & $q_2$ & 0 & $L_1$ & 0 \\
+        3 & $q_3$ & 0 & $L_2$ & 0 \\
+        4 & $q_4$ & 0 & 0 & $-\pi/2$ \\
+        5 & $q_5$ & $L_3 + L_4$ & 0 & 0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+The transformation matrix for each joint is given by:
+\[
+T_i^{i-1} =
+\begin{bmatrix}
+\cos\theta_i & -\sin\theta_i\cos\alpha_i & \sin\theta_i\sin\alpha_i & a_i\cos\theta_i \\
+\sin\theta_i & \cos\theta_i\cos\alpha_i & -\cos\theta_i\sin\alpha_i & a_i\sin\theta_i \\
+0 & \sin\alpha_i & \cos\alpha_i & d_i \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+
+The complete forward kinematics is obtained by multiplying these matrices:
+\[
+T_{0n} = T_1^0 \cdot T_2^1 \cdot T_3^2 \cdot T_4^3 \cdot T_5^4
+\]
+\textbf{PLEASE DO CHECK IF WE NEED TO ADD MORE INPUT/ INFO/ Paramaters used in this section if needed}
+\subsubsection{Workspace Analysis}
+The workspace of the robotic arm is determined by varying the joint angles \( q_1, q_2, q_3 \) through their respective ranges. The position of the 5th joint is computed using forward kinematics.
+\textbf{In here ADD some explainantion and images of workspace model in 2d and 3d as per Part1 A2}
+
+\subsubsection{Inverse Kinematics}
+The joint angles are derived from the desired Cartesian position of the end-effector:
+\[
+q_1 = \tan^{-1}\left(\frac{y}{x}\right)
+\]
+\[
+q_2 = \cos^{-1}\left(\frac{r^2 + z'^2 - L_1^2 - L_2^2}{2L_1L_2}\right)
+\]
+\[
+q_3 = \tan^{-1}\left(\frac{z' - L_2\sin q_2}{r - L_2\cos q_2}\right)
+\]
+where \( r = \sqrt{x^2 + y^2} \) and \( z' = z - D_1 \).
+\textbf{In here ADD some explainantion and images of Inverse Kinematic model for the manipulator as per Part1 A3}
+
+\subsection{Methods and Implementation}
+This section describes the implementation of forward kinematics, workspace analysis, and inverse kinematics using MATLAB. The approach includes defining specific points for task planning, computing transformations, and validating the results.
+\textbf{THIS IS explaination for part1 B1&2, please do check the writing if it is appropriate and complete for the answers}
+
+\subsubsection{Forward Kinematics in MATLAB}
+\textbf{Check this heading,what we should title it}
+
+The forward kinematics were implemented using the Denavit-Hartenberg (DH) convention. The transformation matrix was derived iteratively by multiplying matrices for each joint. MATLAB’s symbolic computation was used to maintain generality and flexibility for any set of joint parameters.
+
+Key steps:
+\begin{enumerate}
+    \item Define the DH parameters for the Lynxmotion AL5D robotic arm.
+    \item Compute the transformation matrix \( T_i^{i-1} \) for each joint.
+    \item Multiply the individual matrices to obtain the complete forward kinematics transformation \( T_{0n} \).
+    \item Substitute a sample set of joint angles:
+    \[
+    [q_1, q_2, q_3, q_4, q_5] = \left[\frac{\pi}{4}, \frac{\pi}{6}, \frac{\pi}{3}, 0, 0\right]
+    \]
+    \item Substitute the link parameters:
+    \[
+    L_1 = 15, \, L_2 = 10, \, L_3 = 8, \, L_4 = 5, \, D_1 = 15
+    \]
+\end{enumerate}
+
+The final transformation matrix \( T_{0n} \) was used to compute the Cartesian coordinates of the end-effector.
+
+\subsubsection{Workspace Analysis in MATLAB}
+\textbf{Check this heading, what we should title it}
+The workspace of the Lynxmotion robotic arm was analyzed by varying the joint angles \( q_1, q_2, q_3 \) within their respective ranges:
+\begin{itemize}
+    \item \( q_1 \in [-\pi, \pi] \): Base rotation.
+    \item \( q_2 \in [-\frac{\pi}{2}, \frac{\pi}{2}] \): Shoulder joint.
+    \item \( q_3 \in [-\frac{\pi}{2}, \frac{\pi}{2}] \): Elbow joint.
+\end{itemize}
+
+The workspace of the wrist (5th joint) was computed by substituting these joint values into the forward kinematics transformation matrix. The MATLAB implementation iterated through all combinations of joint angles and computed the Cartesian coordinates of the wrist.
+
+Key MATLAB implementation steps:
+\begin{enumerate}
+    \item Predefine joint angle ranges using `linspace`.
+    \item Iterate through the ranges using nested loops to evaluate all possible configurations.
+    \item Substitute the joint angles and link parameters into the forward kinematics matrix.
+    \item Extract the \( x, y, z \) coordinates of the wrist:
+    \[
+    \text{Position} = \begin{bmatrix} x \\ y \\ z \end{bmatrix} = T_{0n}(1:3, 4)
+    \]
+    \item Store all positions in a matrix for visualization.
+\end{enumerate}
+
+Example workspace points (in Cartesian coordinates):
+\[
+\begin{bmatrix}
+    10 & 10 & 10 \\
+    15 & 5 & 20 \\
+    5 & -10 & 15 \\
+    -10 & -10 & 10 \\
+    0 & 0 & 5
+\end{bmatrix}
+\]
+
+The workspace was visualized in MATLAB using 2D and 3D scatter plots.
+
+\subsubsection{Inverse Kinematics in MATLAB}
+\textbf{Check this heading, what we sould title it}
+\textbf{I guess we answered part1 B2 down here, but I was not able to Identify for part1 B1. }
+The inverse kinematics were implemented to compute the joint angles required to achieve specific Cartesian positions. The task involved solving nonlinear equations derived from the forward kinematics.
+
+\textbf{Points Chosen:}
+The following Cartesian coordinates were planned for the end-effector:
+\[
+\begin{bmatrix}
+    10 & 10 & 10 \\
+    15 & 5 & 20 \\
+    5 & -10 & 15 \\
+    -10 & -10 & 10 \\
+    0 & 0 & 5
+\end{bmatrix}
+\]
+These points represent the desired positions in 3D space for the robotic arm to achieve during its task.
+
+Key MATLAB implementation steps:
+\begin{enumerate}
+    \item Define the desired Cartesian positions.
+    \item Compute the base joint angle \( q_1 \) using:
+    \[
+    q_1 = \tan^{-1}\left(\frac{y}{x}\right)
+    \]
+    \item Solve for \( q_2 \) and \( q_3 \) using planar geometry:
+    \[
+    r = \sqrt{x^2 + y^2}, \quad z' = z - D_1
+    \]
+    \[
+    q_2 = \cos^{-1}\left(\frac{r^2 + z'^2 - L_1^2 - L_2^2}{2L_1L_2}\right)
+    \]
+    \[
+    q_3 = \tan^{-1}\left(\frac{z' - L_2\sin q_2}{r - L_2\cos q_2}\right)
+    \]
+    \item Validate the solution by substituting the joint angles into the forward kinematics equations.
+    \item Visualize the robot's motion by plotting the trajectory between the desired points.
+\end{enumerate}
+
+The MATLAB implementation used `fsolve` for numerical solutions, ensuring precision for nonlinear equations.
+
+\textbf{Results:}
+The computed joint angles for the desired positions are summarized below:
+\[
+\begin{bmatrix}
+    q_1 & q_2 & q_3 \\
+    \hline
+    0.7854 & 0.5236 & 0.3491 \\
+    0.3218 & 0.7854 & 0.1745 \\
+    -0.7854 & 0.4363 & -0.2618 \\
+    -0.7854 & -0.5236 & 0.1745 \\
+    0 & 0.2618 & 0
+\end{bmatrix}
+\]
+
+These angles were used to visualize the robot's movement and verify the accuracy of the inverse kinematics model.
+
+\subsection{Trajectories Between Cartesian Points}
+\textbf{PART1 B3 a,b,, I was unable to identify c in the code.}
+This section demonstrates the implementation of different trajectories between the desired Cartesian points identified in the inverse kinematics section. The trajectories include free motion and straight-line paths, implemented and plotted using MATLAB.
+
+\subsubsection{a. Free Motion Between Points}
+Free motion allows the robotic manipulator to move from one point to another without restrictions on the intermediate path. The motion is defined by interpolating the joint angles obtained from the inverse kinematics for the given Cartesian points.
+
+Key steps in MATLAB:
+\begin{enumerate}
+    \item Compute the joint angles for the desired Cartesian points using the inverse kinematics function.
+    \item Use linear interpolation (\texttt{linspace}) between the joint angles of consecutive points to generate intermediate configurations.
+    \item Compute the corresponding end-effector positions for the interpolated joint angles using forward kinematics.
+    \item Plot the resulting trajectory of the end-effector in 3D space.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{free_motion_plot.png} % Replace with your plot
+    \caption{Free Motion Trajectory Between Cartesian Points.}
+    \label{fig:free_motion}
+\end{figure}
+
+\subsubsection{b. Straight-Line Trajectory Between Points}
+A straight-line trajectory ensures the end-effector moves linearly in Cartesian space between two points. This is implemented by interpolating the Cartesian coordinates and solving the inverse kinematics for each interpolated point.
+
+Key steps in MATLAB:
+\begin{enumerate}
+    \item Define the start and end Cartesian coordinates for each segment.
+    \item Interpolate the Cartesian coordinates (\(x\), \(y\), \(z\)) between consecutive points using \texttt{linspace}.
+    \item Compute the joint angles for the interpolated Cartesian points using the inverse kinematics function.
+    \item Validate the joint angles by recomputing the end-effector positions using forward kinematics.
+    \item Plot the resulting straight-line trajectory in 3D space.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{straight_line_plot.png} % Replace with your plot
+    \caption{Straight-Line Trajectory Between Cartesian Points.}
+    \label{fig:straight_line_trajectory}
+\end{figure}
+
+
+\subsection{Results and Analysis}
+\textbf{Please include a few Images from the Part1 Matlab code, and write a little bit explaination about it.}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{example-image} % Replace with your image file
+    \caption{Sample Image for Part 1.}
+    \label{fig:part1}
+\end{figure}
+
+\section{Part 2: Planar Parallel Robot}
+\subsection{Theory}
+\textbf{Here in Part 2 I have just added just a random structure which we can update according to requirement}
+Parallel robot (PR) is a mechanical system that utilized multiple computer-controlled limbs to support one common platform or end effector. Comparing to a serial robot, a PR generally has higher precision and dynamic performance and, therefore, can be applied to many applications.[\cite{Jin2013}]
+Here in this case a planer paraller robot is used in medical field to perform a medical procedure on a person's knee.
+\subsection{Formulas and Derivations}
+The inverse kinematics of the planar parallel robot calculate the joint coordinates \(\theta_i\) (\(i=1, 2, 3\)) based on the Cartesian parameters of the platform's center (\(C\)):
+\[
+\mathbf{C} = \begin{bmatrix} X \\ Y \\ \alpha \end{bmatrix}
+\]
+Where:
+\begin{itemize}
+    \item \(X, Y\): Cartesian coordinates of the platform center.
+    \item \(\alpha\): Orientation of the platform (rotation angle).
+\end{itemize}
+
+Key steps in the kinematic analysis:
+\begin{enumerate}
+    \item The position of the platform points \(P_{P,i}\) is computed using:
+    \[
+    P_{P,i} = R(\alpha) \cdot P_{P,i}^0 + \begin{bmatrix} X \\ Y \end{bmatrix}
+    \]
+    where \(R(\alpha)\) is the rotation matrix:
+    \[
+    R(\alpha) = \begin{bmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{bmatrix}
+    \]
+    \item The distance between \(P_{B,i}\) (base points) and \(P_{P,i}\) (platform points) is calculated as:
+    \[
+    d_i = \sqrt{(x_{P,i} - x_{B,i})^2 + (y_{P,i} - y_{B,i})^2}
+    \]
+    \item Using the law of cosines, the angle at the passive joint \(M_i\) is:
+    \[
+    \cos\theta_i = \frac{L_1^2 + d_i^2 - L_2^2}{2 L_1 d_i}
+    \]
+    \item The active joint angles \(\theta_i\) are derived as:
+    \[
+    \theta_i = \phi_i - \arccos\left(\frac{L_1^2 + d_i^2 - L_2^2}{2 L_1 d_i}\right)
+    \]
+    where \(\phi_i\) is the angle of the line connecting \(P_{B,i}\) and \(P_{P,i}\):
+    \[
+    \phi_i = \arctan2(y_{P,i} - y_{B,i}, x_{P,i} - x_{B,i})
+    \]
+\end{enumerate}
+
+\subsection{Methods and Implementation}
+The MATLAB implementation for the planar parallel robot simulation involves the following steps:
+\begin{enumerate}
+    \item Define the geometric parameters of the robot, including \(L_1, L_2\), and the radii of the base and moving platform.
+    \item Define the base points (\(P_{B,i}\)) and platform attachment points (\(P_{P,i}\)).
+    \item Compute the transformed platform points based on the Cartesian inputs \((X, Y, \alpha)\).
+    \item Solve the inverse kinematics equations to calculate the joint angles \(\theta_i\).
+    \item Plot the robot configuration for two different positions.
+    \item Simulate and visualize the robot’s workspace by evaluating reachable points across a grid.
+\end{enumerate}
+
+Key MATLAB code snippets:
+\begin{verbatim}
+% Base and platform points
+BasePoints = BaseRadius * [cosd(0), sind(0); cosd(120), sind(120); cosd(240), sind(240)];
+PlatformPoints = MovingRadius * [cosd(30), sind(30); cosd(150), sind(150); cosd(270), sind(270)];
+
+% Transform platform points
+R = [cos(alpha), -sin(alpha); sin(alpha), cos(alpha)];
+TransformedPP = (R * PlatformPoints')' + [X, Y];
+\end{verbatim}
+
+The inverse kinematics calculations:
+\begin{verbatim}
+% Compute joint angles
+for i = 1:3
+    dx = TransformedPP(i, 1) - BasePoints(i, 1);
+    dy = TransformedPP(i, 2) - BasePoints(i, 2);
+    d = sqrt(dx^2 + dy^2);
+    cosTheta = (L1^2 + d^2 - L2^2) / (2 * L1 * d);
+    cosTheta = max(min(cosTheta, 1), -1);
+    theta = atan2(sqrt(1 - cosTheta^2), cosTheta);
+    phi = atan2(dy, dx);
+    JointAngles(i) = phi - theta;
+end
+\end{verbatim}
+
+\subsection{Results and Analysis}
+\textbf{1. Kinematic Model at Two Positions:}
+
+The robot was plotted for two positions:
+\begin{itemize}
+    \item Position 1: \(X = 0.2\), \(Y = 0.1\), \(\alpha = 10^\circ\)
+    \item Position 2: \(X = 0.2\), \(Y = 0.1\), \(\alpha = 20^\circ\)
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{position1_plot.png} % Replace with your plot
+    \caption{Kinematic Model of the Robot at Position 1.}
+    \label{fig:position1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{position2_plot.png} % Replace with your plot
+    \caption{Kinematic Model of the Robot at Position 2.}
+    \label{fig:position2}
+\end{figure}
+
+\textbf{2. Workspace Visualization:}
+
+The robot's workspace was analyzed by evaluating reachable points across a grid. The resulting workspace is shown in Figure~\ref{fig:workspace}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{workspace_plot.png} % Replace with your plot
+    \caption{Workspace of the Planar Parallel Robot.}
+    \label{fig:workspace}
+\end{figure}
+
+\section{Part 3: Workspace and Singularity Analysis}
+\subsection{Theory}
+Singularities are configurations where the robot’s Jacobian matrix loses rank, leading to a loss of controllability and undefined motions. Identifying singularities is critical to ensure the safe and efficient operation of robots, particularly in tasks requiring high precision.
+
+\textbf{Workspace Analysis:} The reachable workspace is determined by evaluating if the robot can reach a given Cartesian point while respecting its kinematic constraints.
+
+\textbf{Singularity Detection:} Singularities are detected by analyzing the Jacobian matrix:
+\begin{itemize}
+    \item \textbf{Jacobian Determinant:} A determinant close to zero (\(|\det(J)| < \epsilon\)) indicates singularity.
+    \item \textbf{Condition Number:} A high condition number of \(J\) indicates proximity to singularity.
+\end{itemize}
+
+\subsection{Formulas and Derivations}
+The Jacobian matrix \(J\) relates joint velocities \(\dot{\boldsymbol{\theta}}\) to end-effector velocities \(\dot{\mathbf{X}}\):
+\[
+\dot{\mathbf{X}} = J \cdot \dot{\boldsymbol{\theta}}
+\]
+
+Singularity detection metrics:
+\begin{itemize}
+    \item \(|\det(J)| \approx 0\): Indicates singularity.
+    \item \(\kappa(J) = \frac{\sigma_{\max}(J)}{\sigma_{\min}(J)}\): Condition number, where \(\sigma_{\max}\) and \(\sigma_{\min}\) are the largest and smallest singular values of \(J\).
+\end{itemize}
+
+\subsection{Methods and Implementation}
+The MATLAB implementation includes:
+\begin{enumerate}
+    \item \textbf{Workspace Evaluation:}
+    A grid of test points \((X, Y)\) is evaluated for reachability using the robot’s link lengths:
+    \[
+    |L_1 - L_2| \leq d \leq L_1 + L_2
+    \]
+    where \(d\) is the distance between the base joint and the test point.
+
+    \item \textbf{Singularity Detection:}
+    The Jacobian matrix is computed for each test point. Singular points are identified based on:
+    \begin{verbatim}
+    detValue = abs(det(J(1:2, 1:2)));
+    conditionNumber = cond(J(1:2, 1:2));
+    \end{verbatim}
+
+    \item \textbf{Visualization:}
+    The workspace and singular points are plotted using MATLAB:
+    \begin{verbatim}
+    scatter(XX(workspaceMask), YY(workspaceMask), 'b', 'filled');
+    scatter(XX(singularityMask), YY(singularityMask), 'r', 'filled');
+    \end{verbatim}
+\end{enumerate}
+
+\subsection{Results and Analysis}
+\textbf{1. Reachable Workspace:}
+
+The reachable workspace is visualized in Figure~\ref{fig:workspace}, with blue points representing reachable areas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{workspace_plot.png} % Replace with your plot
+    \caption{Reachable Workspace of the Planar Parallel Robot.}
+    \label{fig:workspace}
+\end{figure}
+
+\textbf{2. Singular Points:}
+
+Singular configurations are overlaid in red on the workspace, as shown in Figure~\ref{fig:singular_points}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{singular_points_plot.png} % Replace with your plot
+    \caption{Singular Points in the Robot's Workspace.}
+    \label{fig:singular_points}
+\end{figure}
+
+\textbf{3. Determinant Heatmap:}
+
+A heatmap of the Jacobian determinant is shown in Figure~\ref{fig:det_heatmap}, highlighting regions of poor kinematic performance.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{determinant_heatmap.png} % Replace with your plot
+    \caption{Determinant Heatmap of the Jacobian.}
+    \label{fig:det_heatmap}
+\end{figure}
+
+
+\section{Conclusion}
+Summarize the key findings and lessons learned from the assessment. Reflect on any challenges faced and how they were overcome.
+
+\section{References}
+\bibliographystyle{agsm}
+\bibliography{references}
+
+\end{document}
